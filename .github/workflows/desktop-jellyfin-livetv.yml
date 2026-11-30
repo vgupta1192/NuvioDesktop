@@ -1,8 +1,8 @@
 name: Build NuvioDesktop Jellyfin+LiveTV (upstream release sync)
-# sync-pulse: 0.1.40-alpha 2026-11-30T06:30:26Z
+# sync-pulse: 0.1.40-alpha 2026-11-30T13:00:31Z
 # force-build 2026-11-07
-# sync-pulse: 0.1.40-alpha 2026-11-30T06:30:26Z
-# sync-pulse: 0.1.40-alpha 2026-11-30T06:30:26Z
+# sync-pulse: 0.1.40-alpha 2026-11-30T13:00:31Z
+# sync-pulse: 0.1.40-alpha 2026-11-30T13:00:31Z
 
 on:
   push:
