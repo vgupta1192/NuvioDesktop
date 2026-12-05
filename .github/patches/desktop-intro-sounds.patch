@@ -1,16 +1,16 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/App.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/App.kt
-index 198ff4f..4debe36 100644
+index 63ebb30da..75babe4f4 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/App.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/App.kt
-@@ -15,6 +15,7 @@ import coil3.request.CachePolicy
- import coil3.request.crossfade
- import coil3.svg.SvgDecoder
+@@ -19,6 +19,7 @@ import coil3.svg.SvgDecoder
+ import com.nuvio.app.controller.ControllerManager
+ import com.nuvio.app.controller.LocalIsControllerNavigationActive
  import com.nuvio.app.core.poster.CustomPosterFallbackInterceptor
 +import com.nuvio.app.core.sound.DxIntroHost
- import com.nuvio.app.core.ui.NativeProfileSwitcherController
- import com.nuvio.app.core.ui.NuvioTheme
- import com.nuvio.app.core.ui.nuvioTrackFocusPresence
-@@ -54,6 +55,7 @@ fun App(
+ import com.nuvio.app.core.ui.CardDepthStyleRepository
+ import com.nuvio.app.core.ui.LocalCardDepthStyleUiState
+ import com.nuvio.app.core.ui.LocalPosterCardStyleUiState
+@@ -62,6 +63,7 @@ fun App(
      appGateController: AppGateController? = null,
  ) {
      AppEnvironment {
@@ -18,7 +18,7 @@ index 198ff4f..4debe36 100644
          AppGate(
              initialTab = initialTab,
              initialRoute = initialRoute,
-@@ -74,6 +76,7 @@ fun App(
+@@ -82,6 +84,7 @@ fun App(
              nativeProfileSwitcherController = nativeProfileSwitcherController,
              appGateController = appGateController,
          )
@@ -27,10 +27,10 @@ index 198ff4f..4debe36 100644
  }
  
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-index 4df0e8c..90f2692 100644
+index 7a3f350a4..9a1f05eef 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-@@ -444,6 +444,7 @@ internal fun MainAppContent(
+@@ -447,6 +447,7 @@ internal fun MainAppContent(
      }
  
      fun handleRootTabClick(tab: AppScreenTab) {
@@ -40,7 +40,7 @@ index 4df0e8c..90f2692 100644
              return
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/sound/DxSoundPlatform.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/sound/DxSoundPlatform.kt
 new file mode 100644
-index 0000000..0213b90
+index 000000000..0213b9066
 --- /dev/null
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/sound/DxSoundPlatform.kt
 @@ -0,0 +1,8 @@
@@ -54,7 +54,7 @@ index 0000000..0213b90
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/sound/DxSounds.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/sound/DxSounds.kt
 new file mode 100644
-index 0000000..cdea80b
+index 000000000..cdea80ba4
 --- /dev/null
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/sound/DxSounds.kt
 @@ -0,0 +1,133 @@
@@ -194,7 +194,7 @@ index 0000000..cdea80b
 \ No newline at end of file
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DxSoundsSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DxSoundsSettings.kt
 new file mode 100644
-index 0000000..cc5dc7d
+index 000000000..cc5dc7d5a
 --- /dev/null
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DxSoundsSettings.kt
 @@ -0,0 +1,37 @@
@@ -237,7 +237,7 @@ index 0000000..cc5dc7d
 +}
 \ No newline at end of file
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
-index b3436c4..5bc4d1a 100644
+index b3436c4e1..5bc4d1abe 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
 @@ -66,6 +66,8 @@ object ForkPrefs {
@@ -258,7 +258,7 @@ index b3436c4..5bc4d1a 100644
      }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsRootPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsRootPage.kt
-index 687b0f9..f30edeb 100644
+index 687b0f936..f30edeb4e 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsRootPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsRootPage.kt
 @@ -17,6 +17,9 @@ internal fun LazyListScope.settingsRootContent(
@@ -273,7 +273,7 @@ index 687b0f9..f30edeb 100644
              SettingsGroup(isTablet = isTablet) {
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/core/sound/DxSoundPlatform.desktop.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/core/sound/DxSoundPlatform.desktop.kt
 new file mode 100644
-index 0000000..accb198
+index 000000000..accb19845
 --- /dev/null
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/core/sound/DxSoundPlatform.desktop.kt
 @@ -0,0 +1,110 @@

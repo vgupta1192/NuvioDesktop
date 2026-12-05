@@ -153,7 +153,7 @@ index 000000000..945b47b16
 +        },
 +    ).joinToString(" · ")
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt
-index 835595580..a50fb578d 100644
+index 6dad45b08..4b12734ad 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt
 @@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Hub
@@ -184,7 +184,7 @@ index 835595580..a50fb578d 100644
      Addons(
          titleRes = Res.string.compose_settings_page_addons,
          category = SettingsCategory.Watch,
-@@ -292,6 +299,7 @@ internal val SettingsPage.icon: ImageVector
+@@ -312,6 +319,7 @@ internal val SettingsPage.icon: ImageVector
          SettingsPage.ContinueWatching -> Icons.Default.History
          SettingsPage.PosterCustomization -> Icons.Default.RoundedCorner
          SettingsPage.ContentDiscovery -> Icons.Default.Explore
@@ -211,21 +211,21 @@ index 535241e26..687b0f936 100644
                              page = SettingsPage.Playback,
                              description = Res.string.settings_playback_subtitle,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt
-index 6708af78b..7ebe08ac8 100644
+index a8f3ec1fd..8cdaa1115 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt
-@@ -754,6 +754,7 @@ private fun MobileSettingsScreen(
-                     onPluginsClick = onPluginsClick,
-                     onMediaServersClick = { onPageChange(SettingsPage.MediaServers) },
-                 )
+@@ -795,6 +795,7 @@ private fun MobileSettingsScreen(
+                 SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = false)
+                 SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = false)
+                 SettingsPage.UsenetStats -> usenetStatsContent(isTablet = false)
 +                SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = false)
                  SettingsPage.Addons -> addonsSettingsContent()
                  SettingsPage.MediaServers -> mediaServersSettingsContent(
                      isTablet = false,
-@@ -1166,6 +1167,7 @@ private fun TabletSettingsScreen(
-                             onPluginsClick = { openInlinePage(SettingsPage.Plugins) },
-                             onMediaServersClick = { openInlinePage(SettingsPage.MediaServers) },
-                         )
+@@ -1236,6 +1237,7 @@ private fun TabletSettingsScreen(
+                         SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = true)
+                         SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = true)
+                         SettingsPage.UsenetStats -> usenetStatsContent(isTablet = true)
 +                        SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = true)
                          SettingsPage.Addons -> addonsSettingsContent()
                          SettingsPage.MediaServers -> mediaServersSettingsContent(

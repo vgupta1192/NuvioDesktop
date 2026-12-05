@@ -1,23 +1,24 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt
-index 523fb40a5..1ad7ed033 100644
+index 7f2936dab..9d0a98971 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt
-@@ -252,8 +252,14 @@ fun CatalogScreen(
-                         )
+@@ -272,8 +272,14 @@ fun CatalogScreen(
                      }
-                 } else {
-+                    val visibleItems = com.nuvio.app.features.home.DxWatchedTitles.filterHidden( // Nuvio fork: hide watched titles
-+                        uiState.items,
-+                        com.nuvio.app.features.home.DxWatchedTitles.currentMode(),
-+                        watchedUiState.watchedKeys,
-+                        fullyWatchedSeriesKeys,
-+                    )
-                     items(
--                        items = uiState.items.withDuplicateSafeLazyKeys { item -> item.stableKey() },
-+                        items = visibleItems.withDuplicateSafeLazyKeys { item -> item.stableKey() },
-                         key = { item -> item.lazyKey },
-                     ) { keyedItem ->
-                         val item = keyedItem.value
+             }
+         }
+-        val keyedItems = remember(uiState.items) {
+-            uiState.items.withDuplicateSafeLazyKeys { item -> item.stableKey() }
++        val visibleItems = com.nuvio.app.features.home.DxWatchedTitles.filterHidden( // Nuvio fork: hide watched titles
++            uiState.items,
++            com.nuvio.app.features.home.DxWatchedTitles.currentMode(),
++            watchedUiState.watchedKeys,
++            fullyWatchedSeriesKeys,
++        )
++        val keyedItems = remember(visibleItems) {
++            visibleItems.withDuplicateSafeLazyKeys { item -> item.stableKey() }
+         }
+         val gridCells = if (isDesktop) {
+             GridCells.FixedSize(desktopCellWidthDp)
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/DxWatchedTitles.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/DxWatchedTitles.kt
 new file mode 100644
 index 000000000..2516e453d
@@ -90,25 +91,29 @@ index 000000000..2516e453d
 +fun Modifier.dxWatchedDim(isWatched: Boolean, mode: DxWatchedMode): Modifier =
 +    if (isWatched && mode == DxWatchedMode.Dim) alpha(0.35f) else this
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeCatalogSection.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeCatalogSection.kt
-index 8461222e9..8f8753d29 100644
+index e41002dfd..aaf7de208 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeCatalogSection.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeCatalogSection.kt
-@@ -14,6 +14,9 @@ import com.nuvio.app.features.home.HomeCatalogSection
+@@ -25,6 +25,9 @@ import com.nuvio.app.features.home.HomeCatalogSection
  import com.nuvio.app.features.home.MetaPreview
  import com.nuvio.app.features.home.stableKey
  import com.nuvio.app.features.watching.application.WatchingState
 +import com.nuvio.app.features.home.DxWatchedTitles
 +import com.nuvio.app.features.home.dxWatchedDim
 +import com.nuvio.app.features.home.rememberDxWatchedMode
- 
- @Composable
- fun HomeCatalogRowSection(
-@@ -69,10 +72,12 @@ private fun HomeCatalogRowSectionContent(
+ import kotlinx.atomicfu.locks.SynchronizedObject
+ import kotlinx.atomicfu.locks.synchronized
+ import kotlinx.coroutines.delay
+@@ -84,6 +87,8 @@ private fun HomeCatalogRowSectionContent(
      onPosterLongClick: ((MetaPreview) -> Unit)?,
  ) {
      val posterCardStyle = rememberPosterCardStyleUiState()
 +    val watchedMode = rememberDxWatchedMode() // Nuvio fork: watched titles mode
 +    val visibleEntries = DxWatchedTitles.filterHidden(entries, watchedMode, watchedKeys, fullyWatchedSeriesKeys)
+     val rowState = rememberLazyListState()
+     if (isDesktop && entries.isNotEmpty()) {
+         val platformContext = LocalPlatformContext.current
+@@ -114,7 +119,7 @@ private fun HomeCatalogRowSectionContent(
  
      NuvioShelfSection(
          title = section.title,
@@ -117,10 +122,10 @@ index 8461222e9..8f8753d29 100644
          modifier = modifier,
          headerHorizontalPadding = sectionPadding,
          rowContentPadding = PaddingValues(horizontal = sectionPadding),
-@@ -81,14 +86,16 @@ private fun HomeCatalogRowSectionContent(
-         viewAllPillSize = NuvioViewAllPillSize.Compact,
-         key = { item -> item.stableKey() },
+@@ -126,14 +131,16 @@ private fun HomeCatalogRowSectionContent(
      ) { item ->
+         val itemOnClick = remember(onPosterClick, item) { onPosterClick?.let { cb -> { cb(item) } } }
+         val itemOnLongClick = remember(onPosterLongClick, item) { onPosterLongClick?.let { cb -> { cb(item) } } }
 +        val isWatched = WatchingState.isPosterWatched(
 +            watchedKeys = watchedKeys,
 +            item = item,
@@ -136,14 +141,14 @@ index 8461222e9..8f8753d29 100644
 -                fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
 -            ),
 +            isWatched = isWatched,
-             onClick = onPosterClick?.let { { it(item) } },
-             onLongClick = onPosterLongClick?.let { { it(item) } },
+             onClick = itemOnClick,
+             onLongClick = itemOnLongClick,
          )
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/PosterGrid.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/PosterGrid.kt
-index 5c2a7236d..e1657d73e 100644
+index 32cf7312f..f7bdea6bd 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/PosterGrid.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/PosterGrid.kt
-@@ -38,6 +38,8 @@ import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
+@@ -40,6 +40,8 @@ import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
  import com.nuvio.app.features.home.MetaPreview
  import com.nuvio.app.features.home.PosterShape
  import com.nuvio.app.features.watching.application.WatchingState
@@ -152,7 +157,7 @@ index 5c2a7236d..e1657d73e 100644
  import com.nuvio.app.isDesktop
  
  internal fun posterGridColumnCountForWidth(screenWidth: Dp): Int =
-@@ -50,10 +52,12 @@ internal fun PosterGridRow(
+@@ -52,10 +54,12 @@ internal fun PosterGridRow(
      modifier: Modifier = Modifier,
      watchedKeys: Set<String> = emptySet(),
      fullyWatchedSeriesKeys: Set<String> = emptySet(),
@@ -165,7 +170,7 @@ index 5c2a7236d..e1657d73e 100644
  
      Row(
          modifier = modifier.fillMaxWidth(),
-@@ -61,16 +65,19 @@ internal fun PosterGridRow(
+@@ -63,16 +67,19 @@ internal fun PosterGridRow(
          verticalAlignment = Alignment.Top,
      ) {
          items.forEach { item ->
@@ -192,18 +197,18 @@ index 5c2a7236d..e1657d73e 100644
                  onLongClick = onPosterLongClick?.let { { it(item) } },
              )
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchDiscoverContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchDiscoverContent.kt
-index c3d57e410..4a5df36e8 100644
+index ade7da962..f1a1b57eb 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchDiscoverContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchDiscoverContent.kt
-@@ -24,6 +24,7 @@ import com.nuvio.app.core.ui.NuvioDropdownOption
- import com.nuvio.app.core.ui.NuvioNetworkOfflineCard
+@@ -25,6 +25,7 @@ import com.nuvio.app.core.ui.NuvioNetworkOfflineCard
+ import com.nuvio.app.core.ui.nuvioDesktopDragScroll
  import com.nuvio.app.features.home.MetaPreview
  import com.nuvio.app.features.home.components.PosterGridRow
 +import com.nuvio.app.features.home.DxWatchedTitles
  import com.nuvio.app.features.home.components.PosterGridSkeletonRow
  import com.nuvio.app.features.home.components.HomeEmptyStateCard
  import nuvio.composeapp.generated.resources.*
-@@ -96,14 +97,21 @@ internal fun LazyListScope.discoverContent(
+@@ -97,14 +98,21 @@ internal fun LazyListScope.discoverContent(
          }
  
          else -> {

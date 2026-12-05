@@ -52,10 +52,10 @@ index b4d3efa6d..bc23bb5fc 100644
          (skip ?: 0) + parsed.rawItemCount
      } else {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
-index e448e8653..0d72ba41c 100644
+index a84b2fac0..a16a27511 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
-@@ -184,6 +184,9 @@ fun DetailSeriesContent(
+@@ -185,6 +185,9 @@ fun DetailSeriesContent(
          ?.takeIf { it in groupedEpisodes }
          ?: defaultSeason
  
@@ -65,7 +65,7 @@ index e448e8653..0d72ba41c 100644
      BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
          val sizing = seriesContentSizing(maxWidth.value)
          val containerWidthDp = maxWidth.value
-@@ -227,6 +230,12 @@ fun DetailSeriesContent(
+@@ -228,6 +231,12 @@ fun DetailSeriesContent(
                              },
                          )
                      }
@@ -78,7 +78,7 @@ index e448e8653..0d72ba41c 100644
                      if (episodeRatings.isNotEmpty()) { // Nuvio fork: episode rating map
                          var showRatingMap by remember { mutableStateOf(false) }
                          Text(
-@@ -245,7 +254,25 @@ fun DetailSeriesContent(
+@@ -246,7 +255,25 @@ fun DetailSeriesContent(
                              }
                          }
                      }
@@ -105,7 +105,7 @@ index e448e8653..0d72ba41c 100644
                      if (episodeCardStyle == MetaEpisodeCardStyle.Horizontal) {
                          EpisodeHorizontalRow(
                              episodes = seasonEpisodes,
-@@ -259,7 +286,7 @@ fun DetailSeriesContent(
+@@ -260,7 +287,7 @@ fun DetailSeriesContent(
                              episodeRatings = episodeRatings,
                              episodeRatingsVisibility = episodeRatingsVisibility,
                              blurUnwatchedEpisodes = blurUnwatchedEpisodes,
@@ -348,7 +348,7 @@ index 000000000..c6f04ae6f
 +    }.getOrDefault(emptyMap())
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeRepository.kt
-index 062045154..00b47e2d7 100644
+index 22dea6ed2..1bd7353da 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeRepository.kt
 @@ -54,6 +54,7 @@ object HomeRepository {
@@ -357,9 +357,9 @@ index 062045154..00b47e2d7 100644
      private var lastErrorMessage: String? = null
 +    private var forkCachePreloaded = false
  
-     fun refresh(addons: List<ManagedAddon>, force: Boolean = false) {
-         val activeAddons = addons.enabledAddons()
-@@ -96,6 +97,14 @@ object HomeRepository {
+     fun refresh(
+         addons: List<ManagedAddon>,
+@@ -100,6 +101,14 @@ object HomeRepository {
          }
  
          activeJob?.cancel()
@@ -374,7 +374,7 @@ index 062045154..00b47e2d7 100644
          _uiState.update { it.copy(isLoading = true, errorMessage = null) }
          activeJob = scope.launch {
              val settingsSnapshot = HomeCatalogSettingsRepository.snapshot()
-@@ -190,6 +199,7 @@ object HomeRepository {
+@@ -194,6 +203,7 @@ object HomeRepository {
              if (activeRequestKey != requestKey) return@launch
  
              cachedSections = loadedSections.toMap()
@@ -415,10 +415,10 @@ index b1c9c4127..000928876 100644
  @Composable
  internal fun LibraryCalendarHost(items: List<LibraryItem>, onPosterClick: ((LibraryItem) -> Unit)?) {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
-index 11802df53..b202e0961 100644
+index 5753121e3..388c8bbbf 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
-@@ -368,6 +368,7 @@ fun LibraryScreen(
+@@ -369,6 +369,7 @@ fun LibraryScreen(
                              actions = {
                                  if (sourceMode == LibraryViewMode.Saved) {
                                      LibraryCalendarButton() // Nuvio fork: library calendar

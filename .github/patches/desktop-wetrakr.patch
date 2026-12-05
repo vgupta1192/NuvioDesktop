@@ -1,5 +1,5 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/tracking/TrackingProviderBootstrap.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/tracking/TrackingProviderBootstrap.kt
-index 9834e87..8faaa13 100644
+index 9834e8703..8faaa131e 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/tracking/TrackingProviderBootstrap.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/tracking/TrackingProviderBootstrap.kt
 @@ -19,6 +19,7 @@ import com.nuvio.app.features.watching.sync.TraktWatchedSyncAdapter
@@ -11,10 +11,10 @@ index 9834e87..8faaa13 100644
      TraktScrobbleRepository.ensureRegistered()
      SimklAuthRepository.descriptor
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
-index 3b6570e..63e4df6 100644
+index d637d6285..e6fe1f299 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
-@@ -49,13 +49,13 @@ private data class StoredPosterCardStylePreferences(
+@@ -49,14 +49,14 @@ private data class StoredPosterCardStylePreferences(
      val hideLabelsEnabled: Boolean = false,
      val hoverPreviewEnabled: Boolean = true,
      val hoverPreviewOpenDelayMillis: Int = DefaultHoverPreviewOpenDelayMillis,
@@ -22,6 +22,7 @@ index 3b6570e..63e4df6 100644
 +    val hoverPreviewTrailerEnabled: Boolean = true,
      val hoverPreviewTrailerSoundEnabled: Boolean = false,
      val hoverPreviewTrailerStartSeconds: Int = DefaultHoverPreviewTrailerStartSeconds,
+     val homeHeroTrailerEnabled: Boolean = false,
      val netflixStyleEnabled: Boolean = false,
      val netflixPrevHoverEnabled: Boolean = true,
      val netflixPrevOpenDelayMillis: Int = DefaultHoverPreviewOpenDelayMillis,
@@ -30,7 +31,7 @@ index 3b6570e..63e4df6 100644
      val netflixPrevTrailerSoundEnabled: Boolean = false,
      val netflixPrevCwStyle: ContinueWatchingSectionStyle = ContinueWatchingSectionStyle.Card,
      val liveTvNetflixStyleEnabled: Boolean = false,
-@@ -74,13 +74,13 @@ data class PosterCardStyleUiState(
+@@ -75,14 +75,14 @@ data class PosterCardStyleUiState(
      val hideLabelsEnabled: Boolean = false,
      val hoverPreviewEnabled: Boolean = true,
      val hoverPreviewOpenDelayMillis: Int = DefaultHoverPreviewOpenDelayMillis,
@@ -38,6 +39,7 @@ index 3b6570e..63e4df6 100644
 +    val hoverPreviewTrailerEnabled: Boolean = true,
      val hoverPreviewTrailerSoundEnabled: Boolean = false,
      val hoverPreviewTrailerStartSeconds: Int = DefaultHoverPreviewTrailerStartSeconds,
+     val homeHeroTrailerEnabled: Boolean = false,
      val netflixStyleEnabled: Boolean = false,
      val netflixPrevHoverEnabled: Boolean = true,
      val netflixPrevOpenDelayMillis: Int = DefaultHoverPreviewOpenDelayMillis,
@@ -47,7 +49,7 @@ index 3b6570e..63e4df6 100644
      val netflixPrevCwStyle: ContinueWatchingSectionStyle = ContinueWatchingSectionStyle.Card,
      val liveTvNetflixStyleEnabled: Boolean = false,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ExtraEpisodeRatings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ExtraEpisodeRatings.kt
-index fb57d9d..6b70bdf 100644
+index fb57d9d20..6b70bdfac 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ExtraEpisodeRatings.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ExtraEpisodeRatings.kt
 @@ -29,18 +29,43 @@ object ExtraEpisodeRatings {
@@ -98,10 +100,10 @@ index fb57d9d..6b70bdf 100644
          if (SimklConfig.CLIENT_ID.isBlank()) return@withContext emptyMap()
          try {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
-index fddad20..d8243c6 100644
+index 7c2b2d957..f9fe99c3e 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
-@@ -439,9 +439,9 @@ fun MetaDetailsScreen(
+@@ -440,9 +440,9 @@ fun MetaDetailsScreen(
              tmdbId = tmdbId,
              addonEpisodes = metaForRatings.videos.map { AddonEpisodeAirDate(it.season, it.episode, it.released) },
          )
@@ -114,7 +116,7 @@ index fddad20..d8243c6 100644
      }
  
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaScreenSettingsRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaScreenSettingsRepository.kt
-index decf75c..605e25a 100644
+index decf75c68..605e25a13 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaScreenSettingsRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaScreenSettingsRepository.kt
 @@ -79,7 +79,7 @@ data class MetaScreenSettingsUiState(
@@ -181,10 +183,10 @@ index decf75c..605e25a 100644
          episodeCardStyle = MetaEpisodeCardStyle.Horizontal
          blurUnwatchedEpisodes = false
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
-index 1d8be39..e448e86 100644
+index 2ca35bc18..a84b2fac0 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
-@@ -1616,11 +1616,26 @@ private fun EpisodeExtraRatingBadges(
+@@ -1618,11 +1618,26 @@ private fun EpisodeExtraRatingBadges(
      textSize: androidx.compose.ui.unit.TextUnit,
  ) {
      extras.forEach { (source, value) ->
@@ -211,7 +213,7 @@ index 1d8be39..e448e86 100644
                  "Simkl" -> androidx.compose.foundation.Image(
                      painter = painterResource(Res.drawable.simkl_logo_glyph),
                      contentDescription = source,
-@@ -1638,7 +1653,7 @@ private fun EpisodeExtraRatingBadges(
+@@ -1640,7 +1655,7 @@ private fun EpisodeExtraRatingBadges(
              Text(
                  text = String.format(Locale.US, "%.1f", value),
                  style = MaterialTheme.typography.labelSmall.copy(fontSize = textSize),
@@ -221,7 +223,7 @@ index 1d8be39..e448e86 100644
              )
          }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
-index d598380..3a4dd1c 100644
+index d59838031..3a4dd1c17 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
 @@ -159,30 +159,6 @@ internal fun LazyListScope.advancedSettingsContent(
@@ -256,7 +258,7 @@ index d598380..3a4dd1c 100644
          SettingsSection(
              title = stringResource(Res.string.settings_advanced_section_cache),
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DiscordRichPresenceRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DiscordRichPresenceRepository.kt
-index a564f67..46e4d7b 100644
+index a564f67d6..46e4d7b85 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DiscordRichPresenceRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DiscordRichPresenceRepository.kt
 @@ -1,5 +1,6 @@
@@ -324,7 +326,7 @@ index a564f67..46e4d7b 100644
 +    }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/FeaturesSettingsPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/FeaturesSettingsPage.kt
-index ccc42c4..ab01a61 100644
+index ccc42c411..ab01a6163 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/FeaturesSettingsPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/FeaturesSettingsPage.kt
 @@ -22,6 +22,9 @@ internal fun LazyListScope.featuresSettingsContent(isTablet: Boolean) {
@@ -338,7 +340,7 @@ index ccc42c4..ab01a61 100644
          DxWatchStatsSettingsSection(isTablet = isTablet)
      }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt
-index 806f767..ea3363e 100644
+index 806f76701..ea3363e39 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt
 @@ -309,3 +309,101 @@ private fun LanguageOptionRow(label: String, code: String, selected: Boolean, on
@@ -444,7 +446,7 @@ index 806f767..ea3363e 100644
 +    }
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
-index e11f004..68c0690 100644
+index e11f00495..68c069047 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
 @@ -78,6 +78,10 @@ object ForkPrefs {
@@ -469,7 +471,7 @@ index e11f004..68c0690 100644
      }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
-index 0ce8b0a..7e24e16 100644
+index 0ce8b0a95..7e24e1661 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
 @@ -204,6 +204,7 @@ internal fun TrackingProviderCards(
@@ -482,7 +484,7 @@ index 0ce8b0a..7e24e16 100644
      if (showSyncInfo) {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/WeTrakrProviderCard.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/WeTrakrProviderCard.kt
 new file mode 100644
-index 0000000..d7047ae
+index 000000000..d7047ae7c
 --- /dev/null
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/WeTrakrProviderCard.kt
 @@ -0,0 +1,129 @@
@@ -616,7 +618,7 @@ index 0000000..d7047ae
 +    }
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tracking/TrackingProvider.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tracking/TrackingProvider.kt
-index 18d79c4..7a488bc 100644
+index 18d79c47d..7a488bcc1 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tracking/TrackingProvider.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tracking/TrackingProvider.kt
 @@ -19,7 +19,8 @@ enum class TrackingProviderId(
@@ -631,7 +633,7 @@ index 18d79c4..7a488bc 100644
          fun fromStorage(value: String?): TrackingProviderId? =
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tracking/WeTrakrRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tracking/WeTrakrRepository.kt
 new file mode 100644
-index 0000000..9904d2f
+index 000000000..9904d2fe9
 --- /dev/null
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tracking/WeTrakrRepository.kt
 @@ -0,0 +1,395 @@
@@ -1031,10 +1033,28 @@ index 0000000..9904d2f
 +    private const val AUTH_KEY = "wetrakr/auth"
 +}
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/discordrpc/DiscordPresenceManager.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/discordrpc/DiscordPresenceManager.kt
-index ecd00c7..5e1ba14 100644
+index d0807cf70..b9d6ea2e9 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/discordrpc/DiscordPresenceManager.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/discordrpc/DiscordPresenceManager.kt
-@@ -35,7 +35,10 @@ internal object DiscordPresenceManager {
+@@ -25,8 +25,16 @@ internal suspend fun DiscordIpcClient.publishPresence(
+ ) {
+     var last: DiscordActivity? = null
+     snapshots.collect { snapshot ->
+-        val activity = snapshot?.toDiscordActivity() ?: IdleActivity
++        val activity = snapshot?.toDiscordActivity()
++            ?: DiscordRichPresenceRepository.showIdle().let { if (it) IdleActivity else null }
+         if (activity == last) return@collect
++        if (activity == null) {
++            if (last != null) {
++                if (setActivity(null) == SetActivityResult.Disconnected) throw DiscordDisconnected()
++                last = null
++            }
++            return@collect
++        }
+         val result = publishActivity(activity)
+         if (result == SetActivityResult.Disconnected) throw DiscordDisconnected()
+         // Remember it even when refused, so the same payload is not re-sent on every update.
+@@ -53,7 +61,10 @@ internal object DiscordPresenceManager {
          if (DiscordConfig.CLIENT_ID.isBlank()) return
          DiscordRichPresenceRepository.ensureLoaded()
          scope.launch {
@@ -1046,24 +1066,9 @@ index ecd00c7..5e1ba14 100644
                  if (enabled) startSync() else stopSync()
              }
          }
-@@ -54,8 +57,13 @@ internal object DiscordPresenceManager {
-                     lastActivity = null
-                     try {
-                         AppPresenceState.current.collect { snapshot ->
--                            val activity = snapshot?.toDiscordActivity() ?: IdleActivity
-+                            val activity = snapshot?.toDiscordActivity()
-+                                ?: DiscordRichPresenceRepository.showIdle().let { if (it) IdleActivity else null }
-                             if (activity == lastActivity) return@collect
-+                            if (activity == null) {
-+                                if (lastActivity != null && client.setActivity(null)) lastActivity = null
-+                                return@collect
-+                            }
-                             if (client.setActivity(activity)) {
-                                 lastActivity = activity
-                             } else {
-@@ -97,19 +105,27 @@ private fun String.toDiscordEpisodeLabel(): String {
+@@ -142,16 +153,24 @@ internal suspend fun DiscordIpcClient.publishActivity(activity: DiscordActivity)
+     return setActivity(activity.withoutOptionalFields())
  }
- 
  
 +// Nuvio fork: presence prefs (activity type, poster, progress) come from DiscordRichPresenceRepository.
 +private fun presenceActivityType(): Int = when (DiscordRichPresenceRepository.currentActivityType()) {
@@ -1073,33 +1078,38 @@ index ecd00c7..5e1ba14 100644
 +    else -> WatchingActivityType
 +}
 +
- private fun PresenceSnapshot.toDiscordActivity(): DiscordActivity = when (this) {
+ internal fun PresenceSnapshot.toDiscordActivity(): DiscordActivity = when (this) {
 -    is PresenceSnapshot.Tab -> DiscordActivity(type = WatchingActivityType, details = "Browsing ${tab.name}")
--    is PresenceSnapshot.Details -> DiscordActivity(type = WatchingActivityType, details = "Viewing $title")
+-    is PresenceSnapshot.Details -> DiscordActivity(type = WatchingActivityType, details = "Viewing $title".toDiscordActivityText())
 +    is PresenceSnapshot.Tab -> DiscordActivity(type = presenceActivityType(), details = "Browsing ${tab.name}")
-+    is PresenceSnapshot.Details -> DiscordActivity(type = presenceActivityType(), details = "Viewing $title")
++    is PresenceSnapshot.Details -> DiscordActivity(type = presenceActivityType(), details = "Viewing $title".toDiscordActivityText())
      is PresenceSnapshot.Player -> {
          val episode = episodeLabel?.toDiscordEpisodeLabel()
+         val displayTitle = title.toDiscordActivityText()
          // Discord expects Unix timestamps in seconds, not milliseconds.
          val startSecs = (System.currentTimeMillis() - positionMs) / 1_000L
          DiscordActivity(
 -            type = WatchingActivityType,
 +            type = presenceActivityType(),
-             name = title, // Show the media title under the pseudo when the client honors it.
-             details = title, // Always keep the title here as a fallback for clients that ignore `name`.
-             state = if (isPlaying) episode else episode?.let { "$it • Paused" } ?: "Paused",
+             name = displayTitle, // Show the media title under the pseudo when the client honors it.
+             details = displayTitle, // Always keep the title here as a fallback for clients that ignore `name`.
+             state = if (isPlaying) {
+@@ -161,7 +180,7 @@ internal fun PresenceSnapshot.toDiscordActivity(): DiscordActivity = when (this)
+                 episode.toDiscordActivityText(MaxActivityTextLength - PausedSuffix.length)
+                     ?.let { "${it.trimEnd()}$PausedSuffix" } ?: "Paused"
+             },
 -            timestamps = if (isPlaying) {
 +            timestamps = if (DiscordRichPresenceRepository.showProgress() && isPlaying) {
                  // start + end -> Discord renders a live progress bar with time remaining.
                  DiscordActivityTimestamps(
                      start = startSecs,
-@@ -118,7 +134,11 @@ private fun PresenceSnapshot.toDiscordActivity(): DiscordActivity = when (this)
+@@ -170,7 +189,11 @@ internal fun PresenceSnapshot.toDiscordActivity(): DiscordActivity = when (this)
              } else {
                  null
              },
--            assets = posterUrl?.let { DiscordActivityAssets(largeImage = it, largeText = title) },
+-            assets = posterUrl.toDiscordActivityImage()?.let { DiscordActivityAssets(largeImage = it, largeText = displayTitle) },
 +            assets = if (DiscordRichPresenceRepository.showPoster()) {
-+                posterUrl?.let { DiscordActivityAssets(largeImage = it, largeText = title) }
++                posterUrl.toDiscordActivityImage()?.let { DiscordActivityAssets(largeImage = it, largeText = displayTitle) }
 +            } else {
 +                null
 +            },

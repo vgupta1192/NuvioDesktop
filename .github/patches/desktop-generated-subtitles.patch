@@ -1,8 +1,8 @@
 diff --git a/composeApp/build.gradle.kts b/composeApp/build.gradle.kts
-index 1be028460..fc5f3272d 100644
+index 8da391e41..b6c6af286 100644
 --- a/composeApp/build.gradle.kts
 +++ b/composeApp/build.gradle.kts
-@@ -1189,6 +1189,7 @@ kotlin {
+@@ -1238,6 +1238,7 @@ kotlin {
              resources.srcDir(desktopSentryResourceDir)
              dependencies {
                  implementation(compose.desktop.currentOs)
@@ -269,7 +269,7 @@ index 000000000..6426f118a
 +    fun deleteModels()
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerRuntimeAutoSync.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerRuntimeAutoSync.kt
-index dd40d2e45..649b51137 100644
+index 95860a49b..89a9e71c2 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerRuntimeAutoSync.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerRuntimeAutoSync.kt
 @@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
@@ -279,8 +279,8 @@ index dd40d2e45..649b51137 100644
 +import com.nuvio.app.features.streams.StreamSubtitle
  import kotlinx.coroutines.flow.collect
  
- private fun List<AddonSubtitle>.toAutoSyncCandidates(): List<AutoSyncSubtitleCandidate> =
-@@ -54,6 +55,9 @@ internal fun PlayerScreenRuntime.BindAutoSyncRuntimeEffects() {
+ private fun List<AddonSubtitle>.toAutoSyncCandidates(
+@@ -64,6 +65,9 @@ internal fun PlayerScreenRuntime.BindAutoSyncRuntimeEffects() {
          activeController?.let { configureAutoSyncController(it) }
          onDispose { activeController?.setAutoSyncAppliedListener(null) }
      }
@@ -290,9 +290,9 @@ index dd40d2e45..649b51137 100644
      LaunchedEffect(playerController, playbackSnapshot.isLoading, isLoadingAddonSubtitles, addonSubtitles) {
          // Add-ons can finish after Nuvio has completed its first track scan with no subtitle.
          // Retry that automatic pick only for AutoSync, while the user still has no selection.
-@@ -68,6 +72,15 @@ internal fun PlayerScreenRuntime.BindAutoSyncRuntimeEffects() {
-     LaunchedEffect(playerController, externalSubtitles) {
+@@ -85,6 +89,15 @@ internal fun PlayerScreenRuntime.BindAutoSyncRuntimeEffects() {
          val controller = playerController ?: return@LaunchedEffect
+         val headersByUrl = externalSubtitleHeadersByUrl()
          SubtitleRepository.addonSubtitles.collect { repositorySubtitles ->
 +            // Stream-typed push (headers included) so the desktop engine can match and download
 +            // ANY picked subtitle; the player surface's own list only has the stream's.
@@ -943,10 +943,10 @@ index 000000000..9d5df544d
 +    return if (video != null || belongsToTitle) parseRuntimeMinutes(runtime) else null
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsRepository.kt
-index f1514c276..d469cd554 100644
+index df7dc4a42..f272bb615 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsRepository.kt
-@@ -93,6 +93,13 @@ object StreamsRepository {
+@@ -110,6 +110,13 @@ object StreamsRepository {
              return
          }
  
@@ -960,10 +960,10 @@ index f1514c276..d469cd554 100644
          activeRequestKey = requestKey
          activeJob?.cancel()
          _uiState.value = StreamsUiState(requestToken = requestToken)
-@@ -356,10 +363,11 @@ object StreamsRepository {
-                     groups = listOf(group),
+@@ -387,10 +394,11 @@ object StreamsRepository {
+                     groups = listOf(arrangedGroup),
                      rules = streamBadgeRules,
-                 ).firstOrNull() ?: group
+                 ).firstOrNull() ?: arrangedGroup
 -                return DebridStreamPresentation.apply(
 +                val presentedGroup = DebridStreamPresentation.apply(
                      groups = listOf(badgeGroup),
@@ -1115,10 +1115,10 @@ index 000000000..e761dedd1
 +    }
 +}
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerBridge.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerBridge.kt
-index 002afe072..8ca10b764 100644
+index 29c819d54..3ac3a84c8 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerBridge.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerBridge.kt
-@@ -156,6 +156,18 @@ internal object NativePlayerBridge {
+@@ -160,6 +160,18 @@ internal object NativePlayerBridge {
      external fun propSetString(handle: Long, name: String, value: String): Boolean
      external fun command(handle: Long, args: Array<String>): Boolean
  
@@ -1669,10 +1669,10 @@ index 000000000..e06676724
 +    actual fun saveEnabled(enabled: Boolean) = store.putBoolean("enabled", enabled)
 +}
 diff --git a/composeApp/src/desktopMain/native/linux/player_bridge.cpp b/composeApp/src/desktopMain/native/linux/player_bridge.cpp
-index 4fb380391..21d078224 100644
+index 2dfffb826..79c0b8ce4 100644
 --- a/composeApp/src/desktopMain/native/linux/player_bridge.cpp
 +++ b/composeApp/src/desktopMain/native/linux/player_bridge.cpp
-@@ -2413,5 +2413,112 @@ JNIEXPORT void JNICALL NP(setWindowAspectRatio)(JNIEnv *, jobject, jlong, jfloat
+@@ -2487,5 +2487,112 @@ JNIEXPORT void JNICALL NP(setWindowAspectRatio)(JNIEnv *, jobject, jlong, jfloat
  JNIEXPORT void JNICALL NP(layoutNativeSubviews)(JNIEnv *, jobject, jlong) {}
  JNIEXPORT void JNICALL NP(reparentSurfaceNative)(JNIEnv *, jobject, jlong, jlong) {}
  
@@ -1786,10 +1786,10 @@ index 4fb380391..21d078224 100644
  #undef NP
  } // extern "C"
 diff --git a/composeApp/src/desktopMain/native/macos/player_bridge.mm b/composeApp/src/desktopMain/native/macos/player_bridge.mm
-index a60c631db..07291e4f2 100644
+index e3f220f49..62c91fb72 100644
 --- a/composeApp/src/desktopMain/native/macos/player_bridge.mm
 +++ b/composeApp/src/desktopMain/native/macos/player_bridge.mm
-@@ -4018,3 +4018,155 @@ Java_com_nuvio_app_features_player_desktop_NativePlayerBridge_setSubtitleAppeara
+@@ -4084,3 +4084,155 @@ Java_com_nuvio_app_features_player_desktop_NativePlayerBridge_setSubtitleAppeara
                                       shadowBlur:(double)shadowBlur];
      });
  }

@@ -11,7 +11,7 @@ index 000000000..629f8dae7
 +    <string name="settings_netflix_style_description">Hover preview after a short delay with a muted trailer, and landscape Continue Watching cards with a progress bar. Turn off to restore your previous settings.</string>
 +</resources>
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
-index 67270a6b1..edfb22cb7 100644
+index 9ee3d61bd..98afb8696 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 @@ -1,5 +1,7 @@
@@ -30,10 +30,10 @@ index 67270a6b1..edfb22cb7 100644
  internal const val DefaultPosterCardWidthDp = 126
  internal const val DefaultPosterCardHeightDp = 189
  internal const val DefaultPosterCardCornerRadiusDp = 12
-@@ -46,6 +49,12 @@ private data class StoredPosterCardStylePreferences(
-     val hoverPreviewTrailerEnabled: Boolean = false,
+@@ -47,6 +50,12 @@ private data class StoredPosterCardStylePreferences(
      val hoverPreviewTrailerSoundEnabled: Boolean = false,
      val hoverPreviewTrailerStartSeconds: Int = DefaultHoverPreviewTrailerStartSeconds,
+     val homeHeroTrailerEnabled: Boolean = false,
 +    val netflixStyleEnabled: Boolean = false,
 +    val netflixPrevHoverEnabled: Boolean = true,
 +    val netflixPrevOpenDelayMillis: Int = DefaultHoverPreviewOpenDelayMillis,
@@ -43,10 +43,10 @@ index 67270a6b1..edfb22cb7 100644
      val alwaysShowLandscapeClearlogo: Boolean = false,
      val animatedArtworkMode: String = AnimatedArtworkMode.Always.name,
  )
-@@ -61,6 +70,12 @@ data class PosterCardStyleUiState(
-     val hoverPreviewTrailerEnabled: Boolean = false,
+@@ -63,6 +72,12 @@ data class PosterCardStyleUiState(
      val hoverPreviewTrailerSoundEnabled: Boolean = false,
      val hoverPreviewTrailerStartSeconds: Int = DefaultHoverPreviewTrailerStartSeconds,
+     val homeHeroTrailerEnabled: Boolean = false,
 +    val netflixStyleEnabled: Boolean = false,
 +    val netflixPrevHoverEnabled: Boolean = true,
 +    val netflixPrevOpenDelayMillis: Int = DefaultHoverPreviewOpenDelayMillis,
@@ -56,7 +56,7 @@ index 67270a6b1..edfb22cb7 100644
      val alwaysShowLandscapeClearlogo: Boolean = false,
      val animatedArtworkMode: AnimatedArtworkMode = AnimatedArtworkMode.Always,
  )
-@@ -176,6 +191,43 @@ object PosterCardStyleRepository {
+@@ -185,6 +200,43 @@ object PosterCardStyleRepository {
          persist()
      }
  
@@ -100,10 +100,10 @@ index 67270a6b1..edfb22cb7 100644
      fun resetToDefaults() {
          ensureLoaded()
          val defaults = PosterCardStyleUiState(
-@@ -184,6 +236,12 @@ object PosterCardStyleRepository {
-             hoverPreviewTrailerEnabled = _uiState.value.hoverPreviewTrailerEnabled,
+@@ -194,6 +246,12 @@ object PosterCardStyleRepository {
              hoverPreviewTrailerSoundEnabled = _uiState.value.hoverPreviewTrailerSoundEnabled,
              hoverPreviewTrailerStartSeconds = _uiState.value.hoverPreviewTrailerStartSeconds,
+             homeHeroTrailerEnabled = _uiState.value.homeHeroTrailerEnabled,
 +            netflixStyleEnabled = _uiState.value.netflixStyleEnabled,
 +            netflixPrevHoverEnabled = _uiState.value.netflixPrevHoverEnabled,
 +            netflixPrevOpenDelayMillis = _uiState.value.netflixPrevOpenDelayMillis,
@@ -113,10 +113,10 @@ index 67270a6b1..edfb22cb7 100644
              animatedArtworkMode = _uiState.value.animatedArtworkMode,
          )
          if (_uiState.value == defaults) return
-@@ -223,6 +281,12 @@ object PosterCardStyleRepository {
-                 hoverPreviewTrailerStartSeconds = normalizeHoverPreviewTrailerStartSeconds(
+@@ -234,6 +292,12 @@ object PosterCardStyleRepository {
                      stored.hoverPreviewTrailerStartSeconds,
                  ),
+                 homeHeroTrailerEnabled = stored.homeHeroTrailerEnabled,
 +                netflixStyleEnabled = stored.netflixStyleEnabled,
 +                netflixPrevHoverEnabled = stored.netflixPrevHoverEnabled,
 +                netflixPrevOpenDelayMillis = stored.netflixPrevOpenDelayMillis,
@@ -126,10 +126,10 @@ index 67270a6b1..edfb22cb7 100644
                  alwaysShowLandscapeClearlogo = stored.alwaysShowLandscapeClearlogo,
                  animatedArtworkMode = AnimatedArtworkMode.entries
                      .firstOrNull { it.name == stored.animatedArtworkMode }
-@@ -247,6 +311,12 @@ object PosterCardStyleRepository {
-                     hoverPreviewTrailerEnabled = _uiState.value.hoverPreviewTrailerEnabled,
+@@ -259,6 +323,12 @@ object PosterCardStyleRepository {
                      hoverPreviewTrailerSoundEnabled = _uiState.value.hoverPreviewTrailerSoundEnabled,
                      hoverPreviewTrailerStartSeconds = _uiState.value.hoverPreviewTrailerStartSeconds,
+                     homeHeroTrailerEnabled = _uiState.value.homeHeroTrailerEnabled,
 +                    netflixStyleEnabled = _uiState.value.netflixStyleEnabled,
 +                    netflixPrevHoverEnabled = _uiState.value.netflixPrevHoverEnabled,
 +                    netflixPrevOpenDelayMillis = _uiState.value.netflixPrevOpenDelayMillis,
@@ -140,10 +140,10 @@ index 67270a6b1..edfb22cb7 100644
                      animatedArtworkMode = _uiState.value.animatedArtworkMode.name,
                  ),
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/HoverPreviewSettingsPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/HoverPreviewSettingsPage.kt
-index c49583d4f..80a85cc9c 100644
+index 8a3084562..d51e1b9d1 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/HoverPreviewSettingsPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/HoverPreviewSettingsPage.kt
-@@ -45,6 +45,9 @@ import nuvio.composeapp.generated.resources.settings_hover_preview_trailer_sound
+@@ -47,6 +47,9 @@ import nuvio.composeapp.generated.resources.settings_hover_preview_trailer_sound
  import nuvio.composeapp.generated.resources.settings_hover_preview_trailer_start_time
  import nuvio.composeapp.generated.resources.settings_hover_preview_trailer_start_time_description
  import nuvio.composeapp.generated.resources.settings_hover_preview_trailer_start_time_value
@@ -153,7 +153,7 @@ index c49583d4f..80a85cc9c 100644
  import org.jetbrains.compose.resources.stringResource
  import kotlin.math.roundToInt
  
-@@ -52,6 +55,22 @@ internal fun LazyListScope.hoverPreviewSettingsContent(
+@@ -54,6 +57,22 @@ internal fun LazyListScope.hoverPreviewSettingsContent(
      isTablet: Boolean,
      uiState: PosterCardStyleUiState,
  ) {

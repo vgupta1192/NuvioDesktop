@@ -1,5 +1,5 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
-index 63e4df666..c11472ea8 100644
+index e6fe1f299..b293f1c11 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 @@ -1,5 +1,7 @@
@@ -10,7 +10,7 @@ index 63e4df666..c11472ea8 100644
  import com.nuvio.app.core.build.AppFeaturePolicy
  import com.nuvio.app.features.details.HeroTrailerAudioState
  import com.nuvio.app.features.details.MetaScreenSettingsRepository
-@@ -300,38 +302,55 @@ object PosterCardStyleRepository {
+@@ -310,39 +312,56 @@ object PosterCardStyleRepository {
              json.decodeFromString<StoredPosterCardStylePreferences>(payload)
          }.getOrNull()
  
@@ -61,6 +61,7 @@ index 63e4df666..c11472ea8 100644
 -                    stored.hoverPreviewTrailerStartSeconds,
 +                    storedMigrated.hoverPreviewTrailerStartSeconds,
                  ),
+-                homeHeroTrailerEnabled = stored.homeHeroTrailerEnabled,
 -                netflixStyleEnabled = stored.netflixStyleEnabled,
 -                netflixPrevHoverEnabled = stored.netflixPrevHoverEnabled,
 -                netflixPrevOpenDelayMillis = stored.netflixPrevOpenDelayMillis,
@@ -72,6 +73,7 @@ index 63e4df666..c11472ea8 100644
 -                netflixPrevHeroTrailer = stored.netflixPrevHeroTrailer,
 -                netflixPrevHeroMuted = stored.netflixPrevHeroMuted,
 -                alwaysShowLandscapeClearlogo = stored.alwaysShowLandscapeClearlogo,
++                homeHeroTrailerEnabled = storedMigrated.homeHeroTrailerEnabled,
 +                netflixStyleEnabled = storedMigrated.netflixStyleEnabled,
 +                netflixPrevHoverEnabled = storedMigrated.netflixPrevHoverEnabled,
 +                netflixPrevOpenDelayMillis = storedMigrated.netflixPrevOpenDelayMillis,

@@ -1,28 +1,29 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt
-index 3ca2766a5..7739acce6 100644
+index 172768662..98580405a 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt
-@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
- import androidx.compose.runtime.Composable
+@@ -46,6 +46,7 @@ import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.derivedStateOf
  import androidx.compose.runtime.key
  import androidx.compose.runtime.LaunchedEffect
 +import androidx.lifecycle.compose.collectAsStateWithLifecycle
  import androidx.compose.runtime.getValue
  import androidx.compose.runtime.mutableStateOf
  import androidx.compose.runtime.remember
-@@ -157,9 +158,11 @@ fun HomeHeroSection(
+@@ -177,10 +178,12 @@ fun HomeHeroSection(
          }
      }
  
 +    val heroRotationIntervalMs by com.nuvio.app.features.settings.HeroRotationSpeed.intervalMs.collectAsStateWithLifecycle() // Nuvio fork: rotation speed
-     ScreenActivityEffect(autoScrollPage, items.size) { active ->
-         if (!active || items.size <= 1) return@ScreenActivityEffect
+     ScreenActivityEffect(autoScrollPage, items.size, heroTrailerActive) { active ->
+         // The banner stays on its title while that title's trailer is loading or playing.
+         if (!active || items.size <= 1 || heroTrailerActive) return@ScreenActivityEffect
 -        delay(HERO_AUTO_SCROLL_INTERVAL_MS)
 +        if (heroRotationIntervalMs <= 0L) return@ScreenActivityEffect // Nuvio fork: rotation off
 +        delay(heroRotationIntervalMs)
-         while (pagerState.isScrollInProgress) {
-             delay(100L)
-         }
+         while (
+             pagerState.isScrollInProgress ||
+             listState?.isScrollInProgress == true ||
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt
 index 4ec3af20f..d3624c575 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt

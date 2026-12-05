@@ -38,7 +38,7 @@ index b6663e68c..4f2e223b8 100644
      }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
-index e2c9affcd..d0d990b31 100644
+index bcec083e5..0225f44b2 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
 @@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,7 +49,7 @@ index e2c9affcd..d0d990b31 100644
  import androidx.compose.material3.Icon
  import androidx.compose.material3.MaterialTheme
  import androidx.compose.material3.Surface
-@@ -861,6 +862,23 @@ internal fun DesktopHoverSidebar(
+@@ -843,6 +844,23 @@ internal fun DesktopHoverSidebar(
                          tint = color,
                      )
                  }
@@ -74,7 +74,7 @@ index e2c9affcd..d0d990b31 100644
                      id = "sidebar_library",
                      label = stringResource(Res.string.compose_nav_library),
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-index 12fc848af..37ccaf03a 100644
+index 3efc1af8d..c7a6ab4b6 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
 @@ -107,6 +107,13 @@ import com.nuvio.app.features.collection.CollectionSyncService
@@ -91,7 +91,7 @@ index 12fc848af..37ccaf03a 100644
  import com.nuvio.app.features.downloads.DownloadSubtitles
  import com.nuvio.app.features.downloads.DownloadsRepository
  import com.nuvio.app.features.home.HomeCatalogSection
-@@ -758,6 +765,13 @@ internal fun MainAppContent(
+@@ -761,6 +768,13 @@ internal fun MainAppContent(
          }
      }
  
@@ -105,7 +105,7 @@ index 12fc848af..37ccaf03a 100644
          LaunchedEffect(navController) {
              if (!ownsAppRuntime) return@LaunchedEffect
              AppDeepLinkRepository.pendingDeepLink.collectLatest { deepLink ->
-@@ -924,6 +938,33 @@ internal fun MainAppContent(
+@@ -930,6 +944,33 @@ internal fun MainAppContent(
              navController.navigate(PlayerRoute(launchId = launchId, title = playerLaunch.title))
          }
  
@@ -139,7 +139,7 @@ index 12fc848af..37ccaf03a 100644
          fun openExternalStreamUrl(url: String): Boolean {
              val opened = runCatching {
                  uriHandler.openUri(url)
-@@ -1758,6 +1799,10 @@ internal fun MainAppContent(
+@@ -1804,6 +1845,10 @@ internal fun MainAppContent(
                          ) appUpdaterController::showDebugTestUpdate else null,
                      )
                  }
@@ -151,7 +151,7 @@ index 12fc848af..37ccaf03a 100644
                      DownloadsDestination(
                          route = route,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
-index b12592f93..2d3ef10b3 100644
+index c105e3fd2..097727f89 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
 @@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
@@ -162,33 +162,33 @@ index b12592f93..2d3ef10b3 100644
  import androidx.compose.material.icons.filled.Home
  import androidx.compose.material3.Scaffold
  import androidx.compose.runtime.Composable
-@@ -141,7 +142,7 @@ internal fun MainTabsDestination(
-         }
-         val navBarGlowEnabled by ThemeSettingsRepository.navBarGlowEnabled.collectAsStateWithLifecycle()
-         var isTopProfileSwitcherOpen by remember { mutableStateOf(false) }
--        val floatingNavigationItems = listOf(
-+        val floatingNavigationItems = listOfNotNull(
-             FloatingNavigationItem(
-                 selected = selectedTab == AppScreenTab.Home,
-                 onClick = { onTabSelected(AppScreenTab.Home) },
-@@ -160,6 +161,17 @@ internal fun MainTabsDestination(
-                 drawable = Res.drawable.sidebar_library,
-                 label = stringResource(Res.string.compose_nav_library),
-             ),
-+            // Live TV fork feature: opens its own route (desktop sidebar only)
-+            if (isDesktop) {
-+                FloatingNavigationItem(
-+                    selected = false,
-+                    onClick = { com.nuvio.app.features.livetv.LiveTvLauncher.open() },
-+                    icon = androidx.compose.material.icons.Icons.Rounded.LiveTv,
-+                    label = "Live TV",
-+                )
-+            } else {
-+                null
-+            },
-             FloatingNavigationItem(
-                 selected = selectedTab == AppScreenTab.Settings,
-                 onClick = { onTabSelected(AppScreenTab.Settings) },
+@@ -129,7 +130,7 @@ internal fun MainTabsDestination(
+             (isTabletLayout && !useNativeBottomTabs && !isDesktop) ||
+             (!isDesktop && !isTabletLayout && !useNativeBottomTabs && navBarStyleSetting != NavBarStyle.CLASSIC)
+         val floatingNavigationItems = if (needsFloatingNavigationItems) {
+-            listOf(
++            listOfNotNull(
+                 FloatingNavigationItem(
+                     selected = selectedTab == AppScreenTab.Home,
+                     onClick = { onTabSelected(AppScreenTab.Home) },
+@@ -148,6 +149,17 @@ internal fun MainTabsDestination(
+                     drawable = Res.drawable.sidebar_library,
+                     label = stringResource(Res.string.compose_nav_library),
+                 ),
++                // Live TV fork feature: opens its own route (desktop sidebar only)
++                if (isDesktop) {
++                    FloatingNavigationItem(
++                        selected = false,
++                        onClick = { com.nuvio.app.features.livetv.LiveTvLauncher.open() },
++                        icon = androidx.compose.material.icons.Icons.Rounded.LiveTv,
++                        label = "Live TV",
++                    )
++                } else {
++                    null
++                },
+                 FloatingNavigationItem(
+                     selected = selectedTab == AppScreenTab.Settings,
+                     onClick = { onTabSelected(AppScreenTab.Settings) },
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvEpgRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvEpgRepository.kt
 new file mode 100644
 index 000000000..a7c0c83ed

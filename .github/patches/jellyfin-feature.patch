@@ -37,7 +37,7 @@ index 4f2e223b8..472fcabc8 100644
              subclass(EntityBrowseRoute::class, EntityBrowseRoute.serializer())
              subclass(SettingsPageRoute::class, SettingsPageRoute.serializer())
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
-index d0d990b31..5923e7830 100644
+index 0225f44b2..2651c3397 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
 @@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.width
@@ -48,7 +48,7 @@ index d0d990b31..5923e7830 100644
  import androidx.compose.material.icons.filled.Home
  import androidx.compose.material.icons.rounded.Settings
  import androidx.compose.material.icons.rounded.LiveTv
-@@ -879,6 +880,23 @@ internal fun DesktopHoverSidebar(
+@@ -861,6 +862,23 @@ internal fun DesktopHoverSidebar(
                          tint = color,
                      )
                  }
@@ -73,11 +73,11 @@ index d0d990b31..5923e7830 100644
                      id = "sidebar_library",
                      label = stringResource(Res.string.compose_nav_library),
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-index 37ccaf03a..150e7ea7a 100644
+index c7a6ab4b6..d83d0b756 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-@@ -122,6 +122,12 @@ import com.nuvio.app.features.home.HomeRepository
- import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
+@@ -123,6 +123,12 @@ import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
+ import com.nuvio.app.features.home.buildHomeCatalogDefinitions
  import com.nuvio.app.features.home.opensDetails
  import com.nuvio.app.features.home.components.shouldBlurContinueWatchingArtwork
 +import com.nuvio.app.features.jellyfin.JELLYFIN_META_ID_PREFIX
@@ -89,7 +89,7 @@ index 37ccaf03a..150e7ea7a 100644
  import com.nuvio.app.features.library.LibraryItem
  import com.nuvio.app.features.library.LibraryRepository
  import com.nuvio.app.features.library.LibrarySection
-@@ -965,6 +971,45 @@ internal fun MainAppContent(
+@@ -971,6 +977,45 @@ internal fun MainAppContent(
              navController.navigate(PlayerRoute(launchId = launchId, title = playerLaunch.title))
          }
  
@@ -135,7 +135,7 @@ index 37ccaf03a..150e7ea7a 100644
          fun openExternalStreamUrl(url: String): Boolean {
              val opened = runCatching {
                  uriHandler.openUri(url)
-@@ -1527,9 +1572,22 @@ internal fun MainAppContent(
+@@ -1573,9 +1618,22 @@ internal fun MainAppContent(
                          actions = { isTabletLayout ->
                              AppTabActions(
                                  onCatalogClick = onCatalogClick,
@@ -160,7 +160,7 @@ index 37ccaf03a..150e7ea7a 100644
                                  },
                                  onLibraryPosterClick = { item ->
                                      navController.navigate(
-@@ -1803,6 +1861,14 @@ internal fun MainAppContent(
+@@ -1849,6 +1907,14 @@ internal fun MainAppContent(
                      val onBack = rememberGuardedPopBackStack(navController, route)
                      LiveTvScreen(onBack = onBack, onPlay = ::openLiveTvChannel)
                  }
@@ -176,7 +176,7 @@ index 37ccaf03a..150e7ea7a 100644
                      DownloadsDestination(
                          route = route,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
-index 2d3ef10b3..5c1b0d4f4 100644
+index 097727f89..1de6bf612 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
 @@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
@@ -187,24 +187,24 @@ index 2d3ef10b3..5c1b0d4f4 100644
  import androidx.compose.material.icons.rounded.LiveTv
  import androidx.compose.material.icons.filled.Home
  import androidx.compose.material3.Scaffold
-@@ -172,6 +173,17 @@ internal fun MainTabsDestination(
-             } else {
-                 null
-             },
-+            // Jellyfin fork feature: opens its own route (desktop sidebar only)
-+            if (isDesktop) {
-+                FloatingNavigationItem(
-+                    selected = false,
-+                    onClick = { com.nuvio.app.features.jellyfin.JellyfinLauncher.open() },
-+                    icon = androidx.compose.material.icons.Icons.Rounded.CollectionsBookmark,
-+                    label = "Jellyfin",
-+                )
-+            } else {
-+                null
-+            },
-             FloatingNavigationItem(
-                 selected = selectedTab == AppScreenTab.Settings,
-                 onClick = { onTabSelected(AppScreenTab.Settings) },
+@@ -160,6 +161,17 @@ internal fun MainTabsDestination(
+                 } else {
+                     null
+                 },
++                // Jellyfin fork feature: opens its own route (desktop sidebar only)
++                if (isDesktop) {
++                    FloatingNavigationItem(
++                        selected = false,
++                        onClick = { com.nuvio.app.features.jellyfin.JellyfinLauncher.open() },
++                        icon = androidx.compose.material.icons.Icons.Rounded.CollectionsBookmark,
++                        label = "Jellyfin",
++                    )
++                } else {
++                    null
++                },
+                 FloatingNavigationItem(
+                     selected = selectedTab == AppScreenTab.Settings,
+                     onClick = { onTabSelected(AppScreenTab.Settings) },
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/jellyfin/JellyfinClient.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/jellyfin/JellyfinClient.kt
 new file mode 100644
 index 000000000..5e8fd4479
@@ -2242,10 +2242,10 @@ index ded9279d3..57bea73c7 100644
          if (canReuseRequestState(forceRefresh, requestKey, lastRequestKey)) return
          lastRequestKey = requestKey
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
-index 95e389a99..7536a8206 100644
+index ef864c7f1..9efb97721 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
-@@ -1322,6 +1322,12 @@ object WatchProgressRepository {
+@@ -1336,6 +1336,12 @@ object WatchProgressRepository {
          ) {
              return
          }

@@ -244,7 +244,7 @@ index f789520ac..2d0026de9 100644
      }
  }
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
-index 2d614223e..0e3bde979 100644
+index 09db9d1c9..9e013fa51 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
 @@ -265,6 +265,7 @@ private fun NativePlayerSurface(
@@ -254,4 +254,4 @@ index 2d614223e..0e3bde979 100644
 +        memoryKey = sourceUrl,
      )
  
-     LaunchedEffect(controller, controlsState) {
+     LaunchedEffect(controller, playerControlsState) {
