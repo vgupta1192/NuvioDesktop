@@ -22,14 +22,6 @@ diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/Play
 index 387bbe975..ee665fe12 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
-@@ -31,7 +31,6 @@ import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
- import com.nuvio.app.features.details.MetaDetailsRepository
- import com.nuvio.app.features.details.MetaVideo
- import com.nuvio.app.features.p2p.P2pSettingsRepository
--import androidx.compose.runtime.collectAsState
- import androidx.compose.runtime.getValue
- import androidx.compose.runtime.key
- import androidx.compose.runtime.mutableStateOf
 @@ -315,7 +314,6 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
          chaptersLabel = stringResource(Res.string.compose_player_chapters),
          chaptersPanelTitle = stringResource(Res.string.compose_player_panel_chapters, chapters.size),
