@@ -1,16 +1,16 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonsScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonsScreen.kt
-index d2c31222f..cebbf25f2 100644
+index 91c3081be..c46089e93 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonsScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonsScreen.kt
-@@ -248,6 +248,8 @@ internal fun AddonsSettingsPageContent(
-                 )
-             }
+@@ -167,6 +167,8 @@ private fun AddonsPageHeader(
+         if (uiState.addons.isEmpty()) {
+             EmptyStateCard(usePersonalMediaCopy = usePersonalMediaCopy)
          }
 +
 +        DxAddonBackupCard() // Nuvio fork: addon backup hook
      }
  
-     if (showUsenetNotice) {
+     val trackingConsentManifest = pendingTrackingConsent
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/DxAddonBackup.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/DxAddonBackup.kt
 new file mode 100644
 index 000000000..4250e1db7
