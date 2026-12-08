@@ -158,7 +158,12 @@ jobs:
         run: |
           # 3-way fallback: lands patches whose context merely shifted; only a real
           # conflict (context deleted upstream) fails the build.
-          for P in livetv-feature livetv-variant livetv-filtering jellyfin-feature autosync-feature jellyfintv-variant; do
+          # desktop-pair-limit = ysosrs123/NuvioTV-Fork 80f4cd912+0068eb719 KMP adaptation
+          # (commonMain, same 5-file edit set as Mobile): "Per resolution and quality" debrid
+          # stream cap — maxPerResolutionQuality counts each resolution+quality pair after
+          # sorting (DebridStreamPresentation.applyLimits), settings row + int picker, 2 compose
+          # strings. Verified 34/34 chain-clean at upstream tag 0.1.41-alpha.
+          for P in livetv-feature livetv-variant livetv-filtering jellyfin-feature autosync-feature desktop-pair-limit jellyfintv-variant; do
             if ! git apply "fork-src/.github/patches/$P.patch" && ! git apply --3way "fork-src/.github/patches/$P.patch"; then
               echo "::error::$P.patch no longer applies to upstream ${{ steps.ver.outputs.tag }}"
               exit 1
