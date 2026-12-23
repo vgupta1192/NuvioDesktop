@@ -26,10 +26,10 @@ index 000000000..e8ba5c85b
 +    }
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppNavigationSupport.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppNavigationSupport.kt
-index b6663e68c..4f2e223b8 100644
+index 0ba4ef27e..143fc273b 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppNavigationSupport.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppNavigationSupport.kt
-@@ -49,6 +49,7 @@ internal val navigationSavedStateConfiguration = SavedStateConfiguration {
+@@ -51,6 +51,7 @@ internal val navigationSavedStateConfiguration = SavedStateConfiguration {
              subclass(StreamRoute::class, StreamRoute.serializer())
              subclass(CatalogRoute::class, CatalogRoute.serializer())
              subclass(PlayerRoute::class, PlayerRoute.serializer())
@@ -38,7 +38,7 @@ index b6663e68c..4f2e223b8 100644
      }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
-index bcec083e5..0225f44b2 100644
+index d96584c0a..2bb612984 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/AppShellComponents.kt
 @@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,7 +49,7 @@ index bcec083e5..0225f44b2 100644
  import androidx.compose.material3.Icon
  import androidx.compose.material3.MaterialTheme
  import androidx.compose.material3.Surface
-@@ -843,6 +844,23 @@ internal fun DesktopHoverSidebar(
+@@ -851,6 +852,23 @@ internal fun DesktopHoverSidebar(
                          tint = color,
                      )
                  }
@@ -74,10 +74,10 @@ index bcec083e5..0225f44b2 100644
                      id = "sidebar_library",
                      label = stringResource(Res.string.compose_nav_library),
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-index 3efc1af8d..c7a6ab4b6 100644
+index a5bd60011..c8493f98c 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-@@ -107,6 +107,13 @@ import com.nuvio.app.features.collection.CollectionSyncService
+@@ -114,6 +114,13 @@ import com.nuvio.app.features.collection.CollectionSyncService
  import com.nuvio.app.features.details.MetaDetailsRepository
  import com.nuvio.app.features.details.MetaScreenSettingsRepository
  import com.nuvio.app.features.downloads.DownloadItem
@@ -90,8 +90,8 @@ index 3efc1af8d..c7a6ab4b6 100644
 +import com.nuvio.app.navigation.LiveTvRoute
  import com.nuvio.app.features.downloads.DownloadSubtitles
  import com.nuvio.app.features.downloads.DownloadsRepository
- import com.nuvio.app.features.home.HomeCatalogSection
-@@ -761,6 +768,13 @@ internal fun MainAppContent(
+ import com.nuvio.app.features.home.ContinueWatchingRewatchMarks
+@@ -797,6 +804,13 @@ internal fun MainAppContent(
          }
      }
  
@@ -105,7 +105,7 @@ index 3efc1af8d..c7a6ab4b6 100644
          LaunchedEffect(navController) {
              if (!ownsAppRuntime) return@LaunchedEffect
              AppDeepLinkRepository.pendingDeepLink.collectLatest { deepLink ->
-@@ -930,6 +944,33 @@ internal fun MainAppContent(
+@@ -967,6 +981,33 @@ internal fun MainAppContent(
              navController.navigate(PlayerRoute(launchId = launchId, title = playerLaunch.title))
          }
  
@@ -139,7 +139,7 @@ index 3efc1af8d..c7a6ab4b6 100644
          fun openExternalStreamUrl(url: String): Boolean {
              val opened = runCatching {
                  uriHandler.openUri(url)
-@@ -1804,6 +1845,10 @@ internal fun MainAppContent(
+@@ -1884,6 +1925,10 @@ internal fun MainAppContent(
                          ) appUpdaterController::showDebugTestUpdate else null,
                      )
                  }
@@ -151,7 +151,7 @@ index 3efc1af8d..c7a6ab4b6 100644
                      DownloadsDestination(
                          route = route,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
-index c105e3fd2..097727f89 100644
+index 4d171ba7f..e77946d87 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainTabsDestination.kt
 @@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
@@ -162,7 +162,7 @@ index c105e3fd2..097727f89 100644
  import androidx.compose.material.icons.filled.Home
  import androidx.compose.material3.Scaffold
  import androidx.compose.runtime.Composable
-@@ -129,7 +130,7 @@ internal fun MainTabsDestination(
+@@ -131,7 +132,7 @@ internal fun MainTabsDestination(
              (isTabletLayout && !useNativeBottomTabs && !isDesktop) ||
              (!isDesktop && !isTabletLayout && !useNativeBottomTabs && navBarStyleSetting != NavBarStyle.CLASSIC)
          val floatingNavigationItems = if (needsFloatingNavigationItems) {
@@ -171,7 +171,7 @@ index c105e3fd2..097727f89 100644
                  FloatingNavigationItem(
                      selected = selectedTab == AppScreenTab.Home,
                      onClick = { onTabSelected(AppScreenTab.Home) },
-@@ -148,6 +149,17 @@ internal fun MainTabsDestination(
+@@ -150,6 +151,17 @@ internal fun MainTabsDestination(
                      drawable = Res.drawable.sidebar_library,
                      label = stringResource(Res.string.compose_nav_library),
                  ),
@@ -1777,10 +1777,10 @@ index 000000000..d83033a75
 +    }
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/navigation/Routes.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/navigation/Routes.kt
-index 786a89122..99099829d 100644
+index 4d53e5b12..85a32a983 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/navigation/Routes.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/navigation/Routes.kt
-@@ -148,6 +148,10 @@ data class CatalogRoute(
+@@ -165,6 +165,10 @@ data class CatalogRoute(
      override val subtitle: String? = null,
  ) : AppRoute
  
