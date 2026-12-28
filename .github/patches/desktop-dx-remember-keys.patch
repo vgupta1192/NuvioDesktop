@@ -110,10 +110,10 @@ index 000000000..fd1199459
 +    }
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackVideoSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackVideoSettings.kt
-index 6f99c6263..0748f90e7 100644
+index 2b354a41f..dd8f393c9 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackVideoSettings.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackVideoSettings.kt
-@@ -170,6 +170,7 @@ internal fun PlaybackVideoSettings(
+@@ -179,6 +179,7 @@ internal fun PlaybackVideoSettings(
              }
          }
          PlayerEnhanceSettingsSection(isTablet = isTablet) // Nuvio fork: desktop picture & sound
@@ -157,7 +157,7 @@ index 7968e6607..61dda8a08 100644
  
      private fun applyPictureLocked() {
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
-index d92f64f95..6b9b91771 100644
+index 6f8575505..7187bc693 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
 @@ -2,6 +2,7 @@ package com.nuvio.app.features.player.desktop
@@ -168,15 +168,15 @@ index d92f64f95..6b9b91771 100644
  import com.nuvio.app.features.player.PlayerControlAddonSubtitleItem
  import com.nuvio.app.features.player.PlayerControlEpisodeItem
  import com.nuvio.app.features.player.PlayerControlFilterItem
-@@ -776,6 +777,7 @@ internal class NativePlayerController(
+@@ -891,6 +892,7 @@ internal class NativePlayerController(
          val currentSpeed = NativePlayerBridge.speed(current)
          val next = speeds.firstOrNull { it > currentSpeed + 0.01f } ?: speeds.first()
          NativePlayerBridge.setSpeed(current, next)
 +        DxRemember.noteSpeed(next)
      }
  
-     fun snapshot(): PlayerPlaybackSnapshot {
-@@ -1106,6 +1108,7 @@ internal class NativePlayerController(
+     fun snapshot(): PlayerPlaybackSnapshot = readState(PlayerPlaybackSnapshot(isLoading = true)) { current ->
+@@ -1256,6 +1258,7 @@ internal class NativePlayerController(
  
      override fun setPlaybackSpeed(speed: Float) {
          log.d { "setPlaybackSpeed speed=$speed handle=$handle" }
@@ -185,12 +185,12 @@ index d92f64f95..6b9b91771 100644
      }
  
 diff --git a/composeApp/src/desktopMain/resources/player-ui/controls.js b/composeApp/src/desktopMain/resources/player-ui/controls.js
-index 1b75663e9..bca96852c 100644
+index 834c952ce..ace435e9a 100644
 --- a/composeApp/src/desktopMain/resources/player-ui/controls.js
 +++ b/composeApp/src/desktopMain/resources/player-ui/controls.js
-@@ -4363,6 +4363,17 @@ document.addEventListener("keydown", event => {
-     return;
-   }
+@@ -4527,6 +4527,17 @@ document.addEventListener("keydown", event => {
+   if (event.code === "Tab") revealChrome();
+   if (event.code.startsWith("Arrow") && event.target.matches?.('input[type="range"]')) return;
  
 +  // Nuvio fork (dx.bi port): number keys 0-9 jump to that fraction of the title.
 +  if (/^Digit[0-9]$/.test(event.code) && !activeModal && (!state.enhance || state.enhance.numberKeys !== false) && Number(state.durationMs) > 0) {

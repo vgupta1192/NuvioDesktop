@@ -1,8 +1,8 @@
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerBridge.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerBridge.kt
-index 2bd979be8..fff70cc54 100644
+index 9aa01a266..84d0a326b 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerBridge.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerBridge.kt
-@@ -145,6 +145,15 @@ internal object NativePlayerBridge {
+@@ -155,6 +155,15 @@ internal object NativePlayerBridge {
      external fun shutdownWebView2Warmup()
      external fun setWindowsDisplaySleepInhibited(inhibited: Boolean): Boolean
  
@@ -15,14 +15,14 @@ index 2bd979be8..fff70cc54 100644
 +    external fun propSetString(handle: Long, name: String, value: String): Boolean
 +    external fun command(handle: Long, args: Array<String>): Boolean
 +
-     val controlsPageUrl: String by lazy {
-         ensureLoaded()
-         controlsPageAssets.url
+     val controlsPageUrl: String get() = controlsPageAssets.url
+     private val controlsPageAssets: ControlsPageAssets by lazy { exportControlsPageAssets() }
+ 
 diff --git a/composeApp/src/desktopMain/native/linux/player_bridge.cpp b/composeApp/src/desktopMain/native/linux/player_bridge.cpp
-index a43e791d7..734f0f411 100644
+index 4859808f3..ef1ad2915 100644
 --- a/composeApp/src/desktopMain/native/linux/player_bridge.cpp
 +++ b/composeApp/src/desktopMain/native/linux/player_bridge.cpp
-@@ -2120,6 +2120,49 @@ JNIEXPORT void JNICALL NP(addSubtitleUrl)(JNIEnv *env, jobject, jlong handle, js
+@@ -2484,6 +2484,49 @@ JNIEXPORT void JNICALL NP(addSubtitleUrl)(JNIEnv *env, jobject, jlong handle, js
      mpv_command(p->mpv, cmd);
  }
  
@@ -73,10 +73,10 @@ index a43e791d7..734f0f411 100644
      Player *p = asPlayer(handle);
      if (!p) return;
 diff --git a/composeApp/src/desktopMain/native/macos/player_bridge.mm b/composeApp/src/desktopMain/native/macos/player_bridge.mm
-index 57424e528..dfb73e7d8 100644
+index e3a12669d..7cd77879c 100644
 --- a/composeApp/src/desktopMain/native/macos/player_bridge.mm
 +++ b/composeApp/src/desktopMain/native/macos/player_bridge.mm
-@@ -2781,6 +2781,25 @@ - (void)setStringProperty:(const char *)name value:(NSString *)value {
+@@ -2939,6 +2939,25 @@ static void nuvioMpvWakeup(void *ctx) {
      mpv_set_property_string(_mpv, name, (value ?: @"").UTF8String);
  }
  
@@ -102,7 +102,7 @@ index 57424e528..dfb73e7d8 100644
  - (void)command:(NSArray<NSString *> *)args {
      if (!_mpv || args.count == 0) return;
      std::vector<const char *> cargs;
-@@ -3441,6 +3460,54 @@ static void throwJavaError(JNIEnv *env, NSString *message) {
+@@ -3655,6 +3674,54 @@ Java_com_nuvio_app_features_player_desktop_NativePlayerBridge_updateControls(
      });
  }
  

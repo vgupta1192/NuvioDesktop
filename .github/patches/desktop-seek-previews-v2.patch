@@ -4080,11 +4080,11 @@ index 000000000..b269ee05b
 +    }
 +}
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
-index e52376d07..7c5ff60de 100644
+index b78c1b520..521f78c00 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
-@@ -70,7 +70,9 @@ fun main(args: Array<String>) {
-     SentryInitializer.start()
+@@ -91,7 +91,9 @@ fun main(args: Array<String>) {
+     com.nuvio.app.features.player.autosync.AutoSyncPreferencesPlatform.install() // AutoSync hook: mobile-style rows persist on desktop
      DesktopJnaBootstrap.configure()
      configureDesktopQuickJsLibrary()
 +    installSeekrDesktopPreferences()

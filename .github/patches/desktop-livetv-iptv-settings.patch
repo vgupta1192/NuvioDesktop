@@ -153,7 +153,7 @@ index 000000000..945b47b16
 +        },
 +    ).joinToString(" · ")
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt
-index 6dad45b08..4b12734ad 100644
+index 279c95b60..671dce3e7 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt
 @@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Hub
@@ -164,7 +164,7 @@ index 6dad45b08..4b12734ad 100644
  import androidx.compose.material.icons.filled.NetworkCheck
  import androidx.compose.material.icons.filled.Palette
  import androidx.compose.material.icons.filled.Person
-@@ -47,6 +48,7 @@ import nuvio.composeapp.generated.resources.compose_settings_page_homescreen
+@@ -48,6 +49,7 @@ import nuvio.composeapp.generated.resources.compose_settings_page_homescreen
  import nuvio.composeapp.generated.resources.compose_settings_page_hover_preview
  import nuvio.composeapp.generated.resources.compose_settings_page_integrations
  import nuvio.composeapp.generated.resources.compose_settings_page_licenses_attributions
@@ -172,7 +172,7 @@ index 6dad45b08..4b12734ad 100644
  import nuvio.composeapp.generated.resources.compose_settings_page_mdblist_ratings
  import nuvio.composeapp.generated.resources.compose_settings_page_media_server
  import nuvio.composeapp.generated.resources.compose_settings_page_media_servers
-@@ -206,6 +208,11 @@ internal enum class SettingsPage(
+@@ -207,6 +209,11 @@ internal enum class SettingsPage(
          category = SettingsCategory.Watch,
          parentPage = Root,
      ),
@@ -184,7 +184,7 @@ index 6dad45b08..4b12734ad 100644
      Addons(
          titleRes = Res.string.compose_settings_page_addons,
          category = SettingsCategory.Watch,
-@@ -312,6 +319,7 @@ internal val SettingsPage.icon: ImageVector
+@@ -318,6 +325,7 @@ internal val SettingsPage.icon: ImageVector
          SettingsPage.ContinueWatching -> Icons.Default.History
          SettingsPage.PosterCustomization -> Icons.Default.RoundedCorner
          SettingsPage.ContentDiscovery -> Icons.Default.Explore
@@ -211,22 +211,22 @@ index 535241e26..687b0f936 100644
                              page = SettingsPage.Playback,
                              description = Res.string.settings_playback_subtitle,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt
-index a8f3ec1fd..8cdaa1115 100644
+index 8d1170f02..dfb0c68a9 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsScreen.kt
-@@ -795,6 +795,7 @@ private fun MobileSettingsScreen(
+@@ -834,6 +834,7 @@ private fun MobileSettingsScreen(
                  SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = false)
                  SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = false)
                  SettingsPage.UsenetStats -> usenetStatsContent(isTablet = false)
 +                SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = false)
-                 SettingsPage.Addons -> addonsSettingsContent()
+                 SettingsPage.Addons -> addonsSettingsContent(addonListRows)
                  SettingsPage.MediaServers -> mediaServersSettingsContent(
                      isTablet = false,
-@@ -1236,6 +1237,7 @@ private fun TabletSettingsScreen(
+@@ -1288,6 +1289,7 @@ private fun TabletSettingsScreen(
                          SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = true)
                          SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = true)
                          SettingsPage.UsenetStats -> usenetStatsContent(isTablet = true)
 +                        SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = true)
-                         SettingsPage.Addons -> addonsSettingsContent()
+                         SettingsPage.Addons -> addonsSettingsContent(addonListRows)
                          SettingsPage.MediaServers -> mediaServersSettingsContent(
                              isTablet = true,

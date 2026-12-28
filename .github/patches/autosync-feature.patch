@@ -131,20 +131,20 @@ index 0e93004fb..27373b09c 100644
          ensureLoaded()
          if (!_preferredSubtitleAutoSyncOnStart.value) return false
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerAutoSyncAdapter.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerAutoSyncAdapter.kt
-index b8d9ea27d..d4e2705b1 100644
+index b508af45e..101573fcb 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerAutoSyncAdapter.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerAutoSyncAdapter.kt
-@@ -2,6 +2,7 @@ package com.nuvio.app.features.player
- 
+@@ -3,6 +3,7 @@ package com.nuvio.app.features.player
+ import com.nuvio.app.features.autosync.AutoSyncOverride
  import com.nuvio.app.features.autosync.AutoSyncPlayerController
  import com.nuvio.app.features.autosync.AutoSyncSubtitleCandidate
 +import com.nuvio.app.features.streams.StreamSubtitle
  
  internal fun PlayerEngineController.setAutoSyncContent(
      contentType: String?,
-@@ -39,3 +40,10 @@ internal fun PlayerEngineController.setAutoSyncAppliedListener(
- ) {
-     (this as? AutoSyncPlayerController)?.setAutoSyncAppliedListener(listener)
+@@ -44,3 +45,10 @@ internal fun PlayerEngineController.setAutoSyncAppliedListener(
+ internal fun PlayerEngineController.setAutoSyncOverrides(overrides: Map<String, AutoSyncOverride>) {
+     (this as? AutoSyncPlayerController)?.setAutoSyncOverrides(overrides)
  }
 +
 +internal fun PlayerEngineController.setAutoSyncSubtitleStreamCandidates(
@@ -204,10 +204,10 @@ index 000000000..c19f0bd9f
 +    val name: String? = null,
 +)
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerEngine.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerEngine.kt
-index 1b3204df7..e2ad78b14 100644
+index 0a374ecf8..914f76b0b 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerEngine.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerEngine.kt
-@@ -27,6 +27,16 @@ interface PlayerEngineController {
+@@ -29,6 +29,16 @@ interface PlayerEngineController {
      fun setSubtitleUri(url: String)
      fun clearExternalSubtitle()
      fun clearExternalSubtitleAndSelect(trackIndex: Int)
@@ -224,7 +224,7 @@ index 1b3204df7..e2ad78b14 100644
      fun applySubtitleStyle(style: SubtitleStyleState, useLibass: Boolean = false) {}
      fun applySubtitlePreferences(
          preferredLanguage: String,
-@@ -324,6 +334,9 @@ data class PlayerControlsState(
+@@ -332,6 +342,9 @@ data class PlayerControlsState(
      val submitIntroSuccessToken: Long = 0L,
      val notificationMessage: String = "",
      val notificationToken: Long = 0L,
@@ -234,7 +234,7 @@ index 1b3204df7..e2ad78b14 100644
      val party: PlayerControlPartyState = PlayerControlPartyState(),
      val badges: List<StreamBadge> = emptyList(),
      val chapters: List<PlayerControlChapter> = emptyList(),
-@@ -417,6 +430,8 @@ data class PlayerControlSubtitleOptionItem(
+@@ -426,6 +439,8 @@ data class PlayerControlSubtitleOptionItem(
      val formatBadge: String = "",
      val isSelected: Boolean = false,
      val isAutoSynced: Boolean = false,
@@ -244,18 +244,18 @@ index 1b3204df7..e2ad78b14 100644
  
  data class PlayerControlSubtitleCueItem(
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt
-index 20cb34b8f..f1883a83c 100644
+index 622bb3712..a7b7ab6c3 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt
-@@ -204,6 +204,7 @@ internal class PlayerScreenRuntime(
-     var playerControllerSourceUrl by mutableStateOf<String?>(null)
+@@ -220,6 +220,7 @@ internal class PlayerScreenRuntime(
      var errorMessage by mutableStateOf<String?>(null)
+     var audioOnlyFallbackAvailable by mutableStateOf(false)
      var isScrubbingTimeline by mutableStateOf(false)
 +    val seekPreview = com.nuvio.app.features.player.seekpreview.SeekPreviewSession() // Seek previews hook
      var scrubbingPositionMs by mutableStateOf<Long?>(null)
      var pausedOverlayVisible by mutableStateOf(false)
      var gestureFeedback by mutableStateOf<GestureFeedbackState?>(null)
-@@ -251,6 +252,9 @@ internal class PlayerScreenRuntime(
+@@ -273,6 +274,9 @@ internal class PlayerScreenRuntime(
      var playerControlsSubmitIntroSuccessToken by mutableStateOf(0L)
      var playerNotificationMessage by mutableStateOf("")
      var playerNotificationToken by mutableStateOf(0L)
@@ -266,7 +266,7 @@ index 20cb34b8f..f1883a83c 100644
      var playerMetaVideos by mutableStateOf<List<MetaVideo>>(emptyList())
      var playerMeta by mutableStateOf<MetaDetails?>(null)
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeTrackActions.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeTrackActions.kt
-index b9890db1f..07e28838b 100644
+index b932e841e..fbc5dc09d 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeTrackActions.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeTrackActions.kt
 @@ -32,10 +32,28 @@ internal val PlayerScreenRuntime.visibleAddonSubtitles: List<AddonSubtitle>
@@ -324,16 +324,16 @@ index b9890db1f..07e28838b 100644
                          preferredSubtitleSelectionApplied = true
                          isUserExplicitSubtitleSelection = true
                      } else {
-@@ -259,7 +281,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
-         val isPrimarySatisfied = primaryTarget != null && currentSelectedLang != null &&
-             SubtitleLanguageMatching.matchesLanguageCode(currentSelectedLang, primaryTarget)
-         val hasBetterAddonMatch = !isPrimarySatisfied && primaryTarget != null &&
--            addonSubtitles.any { SubtitleLanguageMatching.matchesLanguageCode(it.language, primaryTarget) }
-+            addonSubtitlesForAutoPick.any { SubtitleLanguageMatching.matchesLanguageCode(it.language, primaryTarget) }
-         if (!hasBetterAddonMatch) return
-     }
- 
-@@ -303,7 +325,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
+@@ -264,7 +286,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
+             else -> null
+         }
+         val currentRank = targetRank(currentSelectedLang)
+-        val bestAddonRank = addonSubtitles
++        val bestAddonRank = addonSubtitlesForAutoPick
+             .filter { !subtitleStyle.useForcedSubtitles || !addonSubtitleIsForced(it) }
+             .minOfOrNull { targetRank(it.language) } ?: Int.MAX_VALUE
+         if (bestAddonRank >= currentRank) return
+@@ -312,7 +334,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
              return
          }
          if (matchedTargetPosition > 0 && !isLoadingAddonSubtitles) {
@@ -342,7 +342,7 @@ index b9890db1f..07e28838b 100644
                  SubtitleLanguageMatching.matchesLanguageCode(subtitle.language, selectionPlan.targets.first())
              }
              if (primaryAddonMatch != null) {
-@@ -311,7 +333,10 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
+@@ -320,7 +342,10 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
                  selectedAddonSubtitleId = primaryAddonMatch.selectionKey
                  selectedSubtitleIndex = -1
                  useCustomSubtitles = true
@@ -354,7 +354,7 @@ index b9890db1f..07e28838b 100644
                      playerController?.setSubtitleUri(primaryAddonMatch.url)
                  }
                  return
-@@ -345,7 +370,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
+@@ -354,7 +379,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
              return
          }
          val forcedAddonMatch = if (selectedAudioTrack != null) {
@@ -363,7 +363,7 @@ index b9890db1f..07e28838b 100644
                  addonSubtitleIsForced(subtitle) &&
                      addonSubtitleMatchesLanguage(subtitle, requiredForcedTarget) &&
                      addonSubtitleMatchesSelectedAudioLanguage(subtitle, selectedAudioTrack)
-@@ -358,7 +383,8 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
+@@ -367,7 +392,8 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
              selectedAddonSubtitleId = forcedAddonMatch.selectionKey
              selectedSubtitleIndex = -1
              useCustomSubtitles = true
@@ -373,16 +373,16 @@ index b9890db1f..07e28838b 100644
          } else {
              disableAutomaticSubtitleSelection()
          }
-@@ -387,7 +413,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
+@@ -396,7 +422,7 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
      if (playbackSnapshot.isLoading) return
  
-     val addonMatch = selectionPlan.targets.firstNotNullOfOrNull { target ->
+     val addonMatch = if (isLoadingAddonSubtitles) null else selectionPlan.targets.firstNotNullOfOrNull { target ->
 -        addonSubtitles.firstOrNull { subtitle ->
 +        addonSubtitlesForAutoPick.firstOrNull { subtitle ->
              (!subtitleStyle.useForcedSubtitles || !addonSubtitleIsForced(subtitle)) &&
                  SubtitleLanguageMatching.matchesLanguageCode(subtitle.language, target)
          }
-@@ -397,7 +423,10 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
+@@ -407,7 +433,10 @@ private fun PlayerScreenRuntime.tryAutoSelectPreferredSubtitleFromAvailableTrack
          selectedAddonSubtitleId = addonMatch.selectionKey
          selectedSubtitleIndex = -1
          useCustomSubtitles = true
@@ -395,10 +395,10 @@ index b9890db1f..07e28838b 100644
          }
      } else if (!preferredSubtitleSelectionApplied) {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
-index b72280734..84196e7c5 100644
+index b24dd5a00..b48ab5697 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
-@@ -45,6 +45,7 @@ import com.nuvio.app.features.p2p.P2pStreamingState
+@@ -46,6 +46,7 @@ import com.nuvio.app.features.p2p.P2pStreamingState
  import com.nuvio.app.features.party.PartyRepository
  import com.nuvio.app.features.p2p.formatP2pMegabytes
  import com.nuvio.app.features.p2p.formatP2pSpeed
@@ -406,7 +406,7 @@ index b72280734..84196e7c5 100644
  import com.nuvio.app.features.player.skip.SkipIntroRepository
  import com.nuvio.app.features.streams.AddonStreamGroup
  import com.nuvio.app.features.streams.StreamBadgeSettingsRepository
-@@ -507,6 +508,9 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
+@@ -526,6 +527,9 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
          submitIntroSuccessToken = playerControlsSubmitIntroSuccessToken,
          notificationMessage = playerNotificationMessage,
          notificationToken = playerNotificationToken,
@@ -416,7 +416,7 @@ index b72280734..84196e7c5 100644
          party = partyControls,
          badges = playerBadges,
          showOpeningOverlay = openingOverlayWanted,
-@@ -558,6 +562,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
+@@ -586,6 +590,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
      val enableSurfaceGestures = !isDesktop && !isInPip
  
      BindAutoSyncRuntimeEffects() // AutoSync hook
@@ -424,10 +424,10 @@ index b72280734..84196e7c5 100644
  
      Box(
          modifier = Modifier
-@@ -660,6 +665,22 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
+@@ -703,6 +708,22 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                      playerController = controller.takeIf { sourceAvailable }
                      playerLifecycleController = controller
-                     playerControllerSourceUrl = surfaceSource?.sourceUrl
+                     playerControllerSourceUrl = controllerSourceUrl
 +                    (controller as? AutoSyncPlayerController)?.setAutoSyncAppliedListener { _, delayMs ->
 +                        subtitleDelayMs = delayMs
 +                    }
@@ -447,7 +447,7 @@ index b72280734..84196e7c5 100644
                  },
                  onSnapshot = { snapshot ->
                      if (!updatePlaybackSnapshot(snapshot)) return@PlatformPlayerSurface
-@@ -792,7 +813,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
+@@ -845,7 +866,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
      }
      AnimatedVisibility(
          visible = (controlsVisible || folded || showParentalGuide) && !playerControlsLocked && !isInPip &&
@@ -456,7 +456,7 @@ index b72280734..84196e7c5 100644
          enter = fadeIn(),
          exit = fadeOut(),
      ) {
-@@ -912,7 +933,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
+@@ -968,7 +989,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
                  isScrubbingTimeline = true
                  scrubbingPositionMs = positionMs
              },
@@ -465,17 +465,7 @@ index b72280734..84196e7c5 100644
              horizontalSafePadding = horizontalSafePadding,
              modifier = modifier,
              foldLayout = folded,
-@@ -1217,7 +1238,8 @@ internal fun PlayerScreenRuntime.handlePlayerControlsEvent(type: String, value:
-             useCustomSubtitles = true
-             preferredSubtitleSelectionApplied = true
-             persistAddonSubtitlePreference(addon)
--            attachSelectedAddonSubtitleWithAutoSync(addon.url)
-+            val autoSync = playerController as? AutoSyncPlayerController
-+            if (autoSync != null) autoSync.setSubtitleUriWithSelectedAutoSync(addon.url) else attachSelectedAddonSubtitleWithAutoSync(addon.url)
-         }
-         "subtitleVisibility" -> playerController?.setSubtitleVisible(value != 0.0)
-         "subtitleDelayDelta" -> setSubtitleDelay((subtitleDelayMs + value.toInt()).coerceIn(SUBTITLE_DELAY_MIN_MS, SUBTITLE_DELAY_MAX_MS))
-@@ -1862,6 +1884,7 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
+@@ -1951,6 +1972,7 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
                          formatBadge = option.subtitle.formatBadge?.label.orEmpty(),
                          isSelected = option.id == selectedOptionId,
                          isAutoSynced = option.id == selectedOptionId && syncState == AutoSyncState.SYNCED,
@@ -483,17 +473,6 @@ index b72280734..84196e7c5 100644
                      )
                  }
              }
-@@ -2148,7 +2171,9 @@ private fun PlayerScreenRuntime.RenderPlayerModals(displayedPositionMs: Long) {
-             useCustomSubtitles = true
-             preferredSubtitleSelectionApplied = true
-             persistAddonSubtitlePreference(addon)
--            attachSelectedAddonSubtitleWithAutoSync(addon.url) // AutoSync hook
-+            val autoSync = playerController as? AutoSyncPlayerController // desktop libmpv AutoSync
-+            SyncedSubtitles.userPicked = true // Nuvio fork: synced subtitles
-+            if (autoSync != null) autoSync.setSubtitleUriWithSelectedAutoSync(addon.url) else attachSelectedAddonSubtitleWithAutoSync(addon.url) // AutoSync hook
-             if (hasBurnedInServerSubtitle) clearServerSubtitleTrack()
-         },
-         onFetchAddonSubtitles = { fetchAddonSubtitlesForActiveItem() },
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AutoSyncPlaybackSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AutoSyncPlaybackSettings.kt
 index aea301012..a4fcd926a 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AutoSyncPlaybackSettings.kt
@@ -583,21 +562,21 @@ index aea301012..a4fcd926a 100644
 +    }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackSubtitleSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackSubtitleSettings.kt
-index fa990dddf..bd280fd19 100644
+index 86cb9efea..442245dfe 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackSubtitleSettings.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackSubtitleSettings.kt
-@@ -73,6 +73,10 @@ internal fun PlaybackSubtitleSettings(
-                     isTablet = isTablet,
+@@ -80,6 +80,10 @@ internal fun PlaybackSubtitleSettings(
                      enabled = !settings.externalPlayerEnabled,
                  )
+                 SettingsGroupDivider(isTablet = isTablet)
 +                GeneratedSubtitleSettingsRows(isTablet = isTablet) // Generated subtitles hook
 +                SettingsGroupDivider(isTablet = isTablet)
 +                ConnectionFitSettingsSection(isTablet = isTablet) // Nuvio fork: connection-speed fit
 +                SettingsGroupDivider(isTablet = isTablet)
-                 if (!isDesktop) {
-                     SettingsGroupDivider(isTablet = isTablet)
-                     AudioSyncPlaybackSettingsRows(
-@@ -122,6 +126,9 @@ internal fun PlaybackSubtitleSettings(
+                 SettingsSwitchRow(
+                     title = stringResource(Res.string.settings_playback_subtitle_strip_sdh),
+                     description = stringResource(Res.string.settings_playback_subtitle_strip_sdh_description),
+@@ -131,6 +135,9 @@ internal fun PlaybackSubtitleSettings(
              }
          }
  
@@ -608,10 +587,10 @@ index fa990dddf..bd280fd19 100644
              title = stringResource(Res.string.settings_playback_section_subtitle_rendering),
              isTablet = isTablet,
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
-index 1bc6e5fa0..244751e2b 100644
+index a8bfdd8e9..76bfe4d44 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
-@@ -29,6 +29,7 @@ import com.nuvio.app.features.discordrpc.DiscordPresenceManager
+@@ -38,6 +38,7 @@ import com.nuvio.app.features.discordrpc.DiscordPresenceManager
  import com.nuvio.app.features.p2p.P2pStreamingEngine
  import com.nuvio.app.features.plugins.configureDesktopQuickJsLibrary
  import com.nuvio.app.features.player.PlatformPlayerSurface
@@ -619,15 +598,15 @@ index 1bc6e5fa0..244751e2b 100644
  import com.nuvio.app.features.player.desktop.DesktopAppFullscreenController
  import com.nuvio.app.features.player.desktop.DesktopHostOs
  import com.nuvio.app.features.player.desktop.DesktopWindowGeometry
-@@ -63,6 +64,7 @@ fun main(args: Array<String>) {
+@@ -87,6 +88,7 @@ fun main(args: Array<String>) {
      }
      applyDesktopRendererPreference()
      SentryInitializer.start()
 +    com.nuvio.app.features.player.autosync.AutoSyncPreferencesPlatform.install() // AutoSync hook: mobile-style rows persist on desktop
+     DesktopJnaBootstrap.configure()
      configureDesktopQuickJsLibrary()
      configureDesktopChrome()
-     configureLinuxSwingGlobalsBeforeAwt()
-@@ -73,8 +75,10 @@ fun main(args: Array<String>) {
+@@ -98,8 +100,10 @@ fun main(args: Array<String>) {
      // on the very first Compose frame (matching Android's SharedPreferences behavior).
      ProfileRepository.loadCachedProfiles()
      AppIconRepository.ensureLoaded()
@@ -675,7 +654,7 @@ index 000000000..d1ba53c18
 +    }
 +}
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
-index 402331e9f..cbea650b2 100644
+index 0e5e5d0a6..52438a382 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
 @@ -19,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
@@ -686,39 +665,31 @@ index 402331e9f..cbea650b2 100644
  import androidx.compose.runtime.rememberUpdatedState
  import androidx.compose.runtime.collectAsState
  import androidx.compose.runtime.getValue
-@@ -32,13 +31,15 @@ import androidx.compose.ui.unit.dp
- import com.nuvio.app.core.ui.AppPresenceState
- import com.nuvio.app.core.ui.LocalNuvioPlatformDensity
- import com.nuvio.app.core.ui.PresenceSnapshot
-+import com.nuvio.app.features.streams.StreamSubtitle
- import com.nuvio.app.features.player.desktop.DesktopHostOs
- import com.nuvio.app.features.player.desktop.DesktopPlayerPictureInPicture
+@@ -37,10 +36,9 @@ import com.nuvio.app.features.player.desktop.DesktopPlayerPictureInPicture
  import com.nuvio.app.features.player.desktop.NativePlayerController
  import com.nuvio.app.features.player.desktop.NativePlayerHost
  import com.nuvio.app.features.player.desktop.desktopFullscreenChanges
+-import com.nuvio.app.features.audiosync.createDesktopAudioSyncFallback
 -import com.nuvio.app.features.autosync.AutoSyncMpvCoordinator
 -import com.nuvio.app.features.autosync.DesktopAutoSyncMpvPlatform
 +import kotlinx.coroutines.CoroutineScope
-+import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.Dispatchers
 +import kotlinx.coroutines.SupervisorJob
  import kotlinx.coroutines.delay
  import kotlinx.coroutines.flow.drop
- 
-@@ -48,7 +49,7 @@ actual fun PlatformPlayerSurface(
-     sourceAudioUrl: String?,
-     sourceHeaders: Map<String, String>,
-     sourceResponseHeaders: Map<String, String>,
--    externalSubtitles: List<com.nuvio.app.features.streams.StreamSubtitle>,
-+    externalSubtitles: List<StreamSubtitle>,
-     streamType: String?,
-     useYoutubeChunkedPlayback: Boolean,
-     modifier: Modifier,
-@@ -133,29 +134,19 @@ private fun NativePlayerSurface(
+ import kotlinx.coroutines.withContext
+@@ -144,39 +142,19 @@ private fun NativePlayerSurface(
      val hostFirstFullSizePaintComplete = remember { mutableStateOf(false) }
      val playbackHeaders = remember(sourceHeaders) { sanitizePlaybackHeaders(sourceHeaders) }
      val latestExternalSubtitles = rememberUpdatedState(externalSubtitles)
 -    val autoSyncScope = rememberCoroutineScope()
 -    val autoSyncCoordinator = remember(sourceUrl, playbackHeaders, autoSyncScope) {
+-        val subtitleHeaders: (String) -> Map<String, String> = { subtitleUrl ->
+-            latestExternalSubtitles.value
+-                .firstOrNull { it.url == subtitleUrl }
+-                ?.headers
+-                .orEmpty()
+-        }
 -        AutoSyncMpvCoordinator(
 +    val latestSourceUrl = rememberUpdatedState(sourceUrl)
 +    val latestSourceHeaders = rememberUpdatedState(sourceHeaders)
@@ -729,14 +700,18 @@ index 402331e9f..cbea650b2 100644
              scope = autoSyncScope,
 -            sourceUrl = sourceUrl,
 -            sourceHeaders = playbackHeaders,
--            getSubtitleHeaders = { subtitleUrl ->
--                latestExternalSubtitles.value
--                    .firstOrNull { it.url == subtitleUrl }
--                    ?.headers
--                    .orEmpty()
--            },
+-            getSubtitleHeaders = subtitleHeaders,
 -            getPreferredLanguage = { PlayerSettingsRepository.uiState.value.preferredSubtitleLanguage },
 -            platform = DesktopAutoSyncMpvPlatform,
+-            audioFallbackFactory = {
+-                createDesktopAudioSyncFallback(
+-                    scope = autoSyncScope,
+-                    controller = controller,
+-                    sourceUrl = sourceUrl,
+-                    sourceHeaders = playbackHeaders,
+-                    getSubtitleHeaders = subtitleHeaders,
+-                )
+-            },
 +            sourceUrl = { latestSourceUrl.value },
 +            sourceHeaders = { sanitizePlaybackHeaders(latestSourceHeaders.value) },
 +            subtitleCandidates = { latestExternalSubtitles.value },
@@ -753,7 +728,7 @@ index 402331e9f..cbea650b2 100644
      val latestControlsState = rememberUpdatedState(playerControlsState)
      val latestOnPlayerControlsAction = rememberUpdatedState(onPlayerControlsAction)
      val latestOnPlayerControlsEvent = rememberUpdatedState(onPlayerControlsEvent)
-@@ -169,7 +160,7 @@ private fun NativePlayerSurface(
+@@ -190,7 +168,7 @@ private fun NativePlayerSurface(
      val nvidiaRtxHdrEnabled = playerSettings.nvidiaRtxHdrEnabled
  
      SideEffect {
@@ -762,10 +737,10 @@ index 402331e9f..cbea650b2 100644
      }
  
      DisposableEffect(host) {
-@@ -205,7 +196,10 @@ private fun NativePlayerSurface(
+@@ -226,7 +204,10 @@ private fun NativePlayerSurface(
      }
  
-     DisposableEffect(controller, sourceAvailable, sourceUrl, playbackHeaders) {
+     DisposableEffect(controller, sourceAvailable, sourceUrl, sourceAudioUrl, playbackHeaders, clearKeys) {
 -        onDispose { controller.dispose() }
 +        onDispose {
 +            autoSyncController.dispose()
@@ -774,9 +749,9 @@ index 402331e9f..cbea650b2 100644
      }
  
      // The controls overlay owns the player shortcuts. After alt-tab, desktop
-@@ -250,7 +244,7 @@ private fun NativePlayerSurface(
+@@ -277,7 +258,7 @@ private fun NativePlayerSurface(
          initialPositionRequestKey?.let { key ->
-             latestOnInitialPositionHandled.value(key, initialPositionMs > 0L)
+             latestOnInitialPositionHandled.value(key, initialPositionMs > 0L || initialProgressFraction != null)
          }
 -        onControllerReady(readyController)
 +        onControllerReady(autoSyncController)
@@ -2695,10 +2670,10 @@ index 000000000..4edf6ee72
 +    }
 +}
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
-index 1a56f3cf4..2fb2cf826 100644
+index a99cc88ff..ae2d37460 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
-@@ -347,6 +347,12 @@ internal class NativePlayerController(
+@@ -430,6 +430,12 @@ internal class NativePlayerController(
                              .onFailure { error -> recordTerminalDisposeFailure(error, "superseded create", created) }
                          return@onSuccess
                      }
@@ -2711,7 +2686,7 @@ index 1a56f3cf4..2fb2cf826 100644
                      SwingUtilities.invokeLater {
                          val shouldConfigure = synchronized(lifecycleLock) {
                              when {
-@@ -748,6 +754,22 @@ internal class NativePlayerController(
+@@ -855,6 +861,22 @@ internal class NativePlayerController(
          releaseBeforeNavigation(onReleased, onReleaseFailed = {})
      }
  
@@ -2734,15 +2709,15 @@ index 1a56f3cf4..2fb2cf826 100644
      override fun releaseBeforeNavigation(
          onReleased: () -> Unit,
          onReleaseFailed: (String) -> Unit,
-@@ -786,6 +808,7 @@ internal class NativePlayerController(
+@@ -893,6 +915,7 @@ internal class NativePlayerController(
                      val current = if (failureMessage == null) detachPlayerHandle() else 0L
                      if (current != 0L) {
                          log.d { "pre-navigation dispose started handle=$current" }
 +                        invalidateHandleUsersBeforeDispose(current)
+                         awaitStateReads()
                          runCatching { nativeDispose(current) }
                              .onSuccess { log.d { "pre-navigation dispose completed handle=$current" } }
-                             .onFailure { error ->
-@@ -950,7 +973,20 @@ internal class NativePlayerController(
+@@ -1058,7 +1081,20 @@ internal class NativePlayerController(
      }
  
      /** Must be called while holding [lifecycleLock]. */
@@ -2763,7 +2738,7 @@ index 1a56f3cf4..2fb2cf826 100644
          val prior = disposeInFlight?.takeIf { it.isAlive }
          disposeInFlight = Thread(
              {
-@@ -1773,6 +1809,12 @@ private fun PlayerControlsState.toControlsJson(isFullscreen: Boolean, onImageRea
+@@ -1940,6 +1976,12 @@ private fun PlayerControlsState.toControlsJson(isFullscreen: Boolean, onImageRea
          append(',')
          appendJsonField("notificationToken", notificationToken)
          append(',')
@@ -2776,7 +2751,7 @@ index 1a56f3cf4..2fb2cf826 100644
          appendJsonArrayField("badges", badges) {
              append("{\"name\":").append(it.name.toJsonString())
              append(",\"imageUrl\":").append(it.imageURL.toJsonString())
-@@ -2025,6 +2067,8 @@ private fun StringBuilder.appendSubtitleOptionItemJson(item: PlayerControlSubtit
+@@ -2194,6 +2236,8 @@ private fun StringBuilder.appendSubtitleOptionItemJson(item: PlayerControlSubtit
      appendJsonField("isSelected", item.isSelected)
      append(',')
      appendJsonField("isAutoSynced", item.isAutoSynced)
@@ -2786,10 +2761,10 @@ index 1a56f3cf4..2fb2cf826 100644
  }
  
 diff --git a/composeApp/src/desktopMain/resources/player-ui/controls.css b/composeApp/src/desktopMain/resources/player-ui/controls.css
-index f39bc3666..740c19372 100644
+index e085115f5..5b2cc978a 100644
 --- a/composeApp/src/desktopMain/resources/player-ui/controls.css
 +++ b/composeApp/src/desktopMain/resources/player-ui/controls.css
-@@ -297,6 +297,138 @@ button:disabled {
+@@ -299,6 +299,138 @@ button:disabled {
    pointer-events: none;
  }
  
@@ -2928,7 +2903,7 @@ index f39bc3666..740c19372 100644
  [hidden] {
    display: none !important;
  }
-@@ -2900,6 +3032,22 @@ button:disabled {
+@@ -2990,6 +3122,22 @@ button:disabled {
    white-space: nowrap;
  }
  
@@ -2952,10 +2927,10 @@ index f39bc3666..740c19372 100644
    border: 1px solid rgba(255, 255, 255, .22);
    background: rgba(255, 255, 255, .14);
 diff --git a/composeApp/src/desktopMain/resources/player-ui/controls.html b/composeApp/src/desktopMain/resources/player-ui/controls.html
-index 2b10a43e6..edd04db04 100644
+index f3ed90089..b2a1cb59e 100644
 --- a/composeApp/src/desktopMain/resources/player-ui/controls.html
 +++ b/composeApp/src/desktopMain/resources/player-ui/controls.html
-@@ -282,6 +282,19 @@
+@@ -305,6 +305,19 @@
            </div>
          </div>
        </section>
@@ -2976,10 +2951,10 @@ index 2b10a43e6..edd04db04 100644
          <svg class="player-toast-icon" id="playerToastIcon" aria-hidden="true" hidden><use id="playerToastIconUse" href="#icon-speed"></use></svg>
          <span class="player-toast-text" id="playerToastText"></span>
 diff --git a/composeApp/src/desktopMain/resources/player-ui/controls.js b/composeApp/src/desktopMain/resources/player-ui/controls.js
-index 831f86a76..e2ae112ad 100644
+index 8a9b4f57f..ad88a07b9 100644
 --- a/composeApp/src/desktopMain/resources/player-ui/controls.js
 +++ b/composeApp/src/desktopMain/resources/player-ui/controls.js
-@@ -401,6 +401,9 @@ let state = {
+@@ -416,6 +416,9 @@ let state = {
    submitIntroContentKey: "",
    notificationMessage: "",
    notificationToken: 0,
@@ -2989,9 +2964,9 @@ index 831f86a76..e2ae112ad 100644
  };
  let isScrubbing = false;
  let scrubPositionMs = 0;
-@@ -533,6 +536,52 @@ const chromeActivityThrottleMs = 300;
- const hiddenCursorHideDelayMs = 3000;
- const cursorActivityThrottleMs = 100;
+@@ -543,6 +546,52 @@ const modalTransitionMs = prefersReducedMotion ? 1 : 240;
+ const chromeAutoHideDelayMs = 3500;
+ const chromeActivityThrottleMs = 300;
  const playerToastDurationMs = 1400;
 +
 +// AutoSync bubble (NuvioMobile-Reshaped style). Messages read "Auto Sync • headline • detail";
@@ -3042,7 +3017,7 @@ index 831f86a76..e2ae112ad 100644
  const chromeInteractionSelector = [
    "button",
    "input",
-@@ -1292,7 +1341,7 @@ const subtitleSelectionOptions = () => normalizeItems(state.subtitleOptionItems)
+@@ -1302,7 +1351,7 @@ const subtitleSelectionOptions = () => normalizeItems(state.subtitleOptionItems)
    metadata: String(item.metadata || ""),
    formatBadge: String(item.formatBadge || ""),
    selected: Boolean(item.isSelected),
@@ -3051,7 +3026,7 @@ index 831f86a76..e2ae112ad 100644
    index: Number(item.index) || 0,
  }));
  
-@@ -1402,6 +1451,12 @@ const appendSubtitleOptionRow = option => {
+@@ -1412,6 +1461,12 @@ const appendSubtitleOptionRow = option => {
      metadata.textContent = option.metadata;
      copy.appendChild(metadata);
    }
@@ -3064,7 +3039,7 @@ index 831f86a76..e2ae112ad 100644
    row.appendChild(copy);
    row.appendChild(buildCheckIcon());
    addonSubtitleList.appendChild(row);
-@@ -3715,6 +3770,7 @@ window.playerControls = nextState => {
+@@ -3812,6 +3867,7 @@ window.playerControls = nextState => {
    const previousCloseToken = Number(state.closeModalsToken) || 0;
    const previousSubmitIntroSuccessToken = Number(state.submitIntroSuccessToken) || 0;
    const previousNotificationToken = Number(state.notificationToken) || 0;
@@ -3072,7 +3047,7 @@ index 831f86a76..e2ae112ad 100644
    const previousResizeLabel = state.resizeModeLabel || "";
    const previousSpeedLabel = state.playbackSpeedLabel || "";
    const previousEpisodeStreamsVisible = Boolean(state.episodeStreamsVisible);
-@@ -3751,6 +3807,10 @@ window.playerControls = nextState => {
+@@ -3848,6 +3904,10 @@ window.playerControls = nextState => {
    if (notificationToken !== previousNotificationToken) {
      showPlayerToast(state.notificationMessage);
    }

@@ -1,5 +1,5 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
-index e6fe1f299..b293f1c11 100644
+index eaa69a46f..a8767d602 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 @@ -1,5 +1,7 @@
@@ -10,7 +10,7 @@ index e6fe1f299..b293f1c11 100644
  import com.nuvio.app.core.build.AppFeaturePolicy
  import com.nuvio.app.features.details.HeroTrailerAudioState
  import com.nuvio.app.features.details.MetaScreenSettingsRepository
-@@ -310,39 +312,56 @@ object PosterCardStyleRepository {
+@@ -331,43 +333,60 @@ object PosterCardStyleRepository {
              json.decodeFromString<StoredPosterCardStylePreferences>(payload)
          }.getOrNull()
  
@@ -20,7 +20,7 @@ index e6fe1f299..b293f1c11 100644
 -            val cornerRadiusDp = stored.cornerRadiusDp.coerceAtLeast(0)
 +        var storedMigrated = stored
 +        if (storedMigrated != null && ForkPrefs.readRaw("trailer_defaults_v2_applied").isNullOrBlank()) {
-+            // Nuvio fork: one-time upgrade — trailers default on for installs saved before the flip.
++            // Nuvio fork: one-time upgrade - trailers default on for installs saved before the flip.
 +            storedMigrated = storedMigrated.copy(
 +                hoverPreviewTrailerEnabled = true,
 +                netflixPrevTrailerEnabled = true,
@@ -72,7 +72,7 @@ index e6fe1f299..b293f1c11 100644
 -                liveTvNetflixPrevEnabled = stored.liveTvNetflixPrevEnabled,
 -                netflixPrevHeroTrailer = stored.netflixPrevHeroTrailer,
 -                netflixPrevHeroMuted = stored.netflixPrevHeroMuted,
--                alwaysShowLandscapeClearlogo = stored.alwaysShowLandscapeClearlogo,
+-                homeBackgroundMode = MetaScreenBackgroundMode.parse(stored.homeBackgroundMode)
 +                homeHeroTrailerEnabled = storedMigrated.homeHeroTrailerEnabled,
 +                netflixStyleEnabled = storedMigrated.netflixStyleEnabled,
 +                netflixPrevHoverEnabled = storedMigrated.netflixPrevHoverEnabled,
@@ -84,13 +84,19 @@ index e6fe1f299..b293f1c11 100644
 +                liveTvNetflixPrevEnabled = storedMigrated.liveTvNetflixPrevEnabled,
 +                netflixPrevHeroTrailer = storedMigrated.netflixPrevHeroTrailer,
 +                netflixPrevHeroMuted = storedMigrated.netflixPrevHeroMuted,
++                homeBackgroundMode = MetaScreenBackgroundMode.parse(storedMigrated.homeBackgroundMode)
+                     ?: DefaultHomeBackgroundMode,
+-                alwaysShowLandscapeClearlogo = stored.alwaysShowLandscapeClearlogo,
 +                alwaysShowLandscapeClearlogo = storedMigrated.alwaysShowLandscapeClearlogo,
                  animatedArtworkMode = AnimatedArtworkMode.entries
 -                    .firstOrNull { it.name == stored.animatedArtworkMode }
 +                    .firstOrNull { it.name == storedMigrated.animatedArtworkMode }
                      ?: AnimatedArtworkMode.Always,
+-                showLibraryBadge = stored.showLibraryBadge,
++                showLibraryBadge = storedMigrated.showLibraryBadge,
              )
          } else {
+             PosterCardStyleUiState()
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ExtraEpisodeRatings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ExtraEpisodeRatings.kt
 index 6b70bdfac..fe3ce31b9 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ExtraEpisodeRatings.kt
@@ -185,10 +191,10 @@ index 605e25a13..7c18de653 100644
  
      fun onProfileChanged() {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
-index 7e24e1661..365c26f8a 100644
+index 6ecb79e1b..762953a68 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
-@@ -127,6 +127,7 @@ internal enum class TrackingBrand(val displayName: String) {
+@@ -129,6 +129,7 @@ internal enum class TrackingBrand(val displayName: String) {
      SIMKL("Simkl"),
      MDBLIST("MDBList"),
      TMDB("TMDB"),
@@ -196,7 +202,7 @@ index 7e24e1661..365c26f8a 100644
  }
  
  internal enum class TrackingConnectionCardMode {
-@@ -143,6 +144,7 @@ internal fun isTrackingBrandAvailable(
+@@ -145,6 +146,7 @@ internal fun isTrackingBrandAvailable(
  ): Boolean = when (brand) {
      TrackingBrand.NUVIO,
      TrackingBrand.TMDB,
@@ -204,7 +210,7 @@ index 7e24e1661..365c26f8a 100644
      -> true
      TrackingBrand.TRAKT -> traktConnected
      TrackingBrand.SIMKL -> simklConnected
-@@ -733,6 +735,7 @@ private fun TrackingDisconnectDialog(
+@@ -759,6 +761,7 @@ private fun TrackingDisconnectDialog(
                  TrackingBrand.MDBLIST -> stringResource(Res.string.settings_mdblist_disconnect_description)
                  TrackingBrand.NUVIO,
                  TrackingBrand.TMDB,
@@ -212,7 +218,7 @@ index 7e24e1661..365c26f8a 100644
                  -> stringResource(
                      Res.string.settings_tracking_disconnect_description,
                      brand.displayName,
-@@ -792,6 +795,12 @@ internal fun TrackingBrandGlyph(
+@@ -818,6 +821,12 @@ internal fun TrackingBrandGlyph(
              modifier = modifier,
              tint = MaterialTheme.nuvio.colors.accent,
          )
@@ -225,7 +231,7 @@ index 7e24e1661..365c26f8a 100644
      }
  }
  
-@@ -800,12 +809,22 @@ private fun TrackingBrandWordmark(
+@@ -826,12 +835,22 @@ private fun TrackingBrandWordmark(
      brand: TrackingBrand,
      contentDescription: String,
  ) {
@@ -248,7 +254,7 @@ index 7e24e1661..365c26f8a 100644
          -> return
      }
      Image(
-@@ -821,6 +840,7 @@ private fun TrackingBrandWordmark(
+@@ -847,6 +866,7 @@ private fun TrackingBrandWordmark(
              TrackingBrand.MDBLIST -> Modifier.width(130.dp).height(32.dp)
              TrackingBrand.NUVIO,
              TrackingBrand.TMDB,
@@ -256,7 +262,7 @@ index 7e24e1661..365c26f8a 100644
              -> Modifier
          },
          contentScale = ContentScale.Fit,
-@@ -838,6 +858,9 @@ private fun TrackingBrand.cardBrush(): Brush = when (this) {
+@@ -864,6 +884,9 @@ private fun TrackingBrand.cardBrush(): Brush = when (this) {
      TrackingBrand.MDBLIST -> Brush.linearGradient(
          colors = listOf(Color(0xFF173D69), Color(0xFF225C97), Color(0xFF16385D)),
      )

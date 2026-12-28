@@ -14,10 +14,10 @@ index 74d26f8c2..fb57d9d20 100644
  /**
   * Nuvio fork: per-source episode ratings ("Simkl", "Trakt") keyed by (season, episode), shown
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
-index 6f27b78b6..fe46ee65b 100644
+index 6c4a7e997..4ea566214 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
-@@ -111,6 +111,7 @@ import com.nuvio.app.core.ui.rememberArtworkBackdrop
+@@ -120,6 +120,7 @@ import com.nuvio.app.core.ui.heroStretchOverscroll
  import com.nuvio.app.core.ui.rememberHeroStretchState
  import dev.chrisbanes.haze.hazeSource
  import dev.chrisbanes.haze.rememberHazeState
@@ -25,15 +25,15 @@ index 6f27b78b6..fe46ee65b 100644
  import com.nuvio.app.features.details.components.DetailActions
  import com.nuvio.app.features.details.components.CommentDetailSheet
  import com.nuvio.app.features.details.components.DetailAdditionalInfoSection
-@@ -1343,6 +1344,7 @@ fun MetaDetailsScreen(
+@@ -1433,6 +1434,7 @@ fun MetaDetailsScreen(
                                          )
                                      }
                                      configuredMetaSectionItems(
 +                                        episodeExtraRatings = episodeExtraRatings, // Nuvio fork
-                                         settings = metaScreenSettingsUiState.copy(
-                                             items = metaScreenSettingsUiState.items.filterNot {
-                                                 it.key in desktopHeroOwnedMetaSectionKeys
-@@ -1383,7 +1385,6 @@ fun MetaDetailsScreen(
+                                         settings = sectionSettings,
+                                         sectionGroups = sectionGroups,
+                                         isMdbListActive = mdbListSettings.isActive,
+@@ -1473,7 +1475,6 @@ fun MetaDetailsScreen(
                                          commentsPageCount = commentsPageCount,
                                          commentsError = commentsError,
                                          episodeImdbRatings = episodeImdbRatings,
@@ -41,15 +41,15 @@ index 6f27b78b6..fe46ee65b 100644
                                          episodeListGroupedEpisodes = episodeListGroupedEpisodes,
                                          episodeListSeasons = episodeListSeasons,
                                          episodeListCurrentSeason = currentEpisodeListSeason,
-@@ -1514,6 +1515,7 @@ fun MetaDetailsScreen(
+@@ -1606,6 +1607,7 @@ fun MetaDetailsScreen(
                                      }
  
                                      configuredMetaSectionItems(
 +                                        episodeExtraRatings = episodeExtraRatings, // Nuvio fork
-                                         settings = if (useTabletLayout) {
-                                             metaScreenSettingsUiState.copy(
-                                                 items = metaScreenSettingsUiState.items.filterNot { it.key in tabletHeroSectionKeys },
-@@ -1556,7 +1558,6 @@ fun MetaDetailsScreen(
+                                         settings = sectionSettings,
+                                         sectionGroups = sectionGroups,
+                                         isMdbListActive = mdbListSettings.isActive,
+@@ -1646,7 +1648,6 @@ fun MetaDetailsScreen(
                                          commentsPageCount = commentsPageCount,
                                          commentsError = commentsError,
                                          episodeImdbRatings = episodeImdbRatings,
@@ -57,15 +57,15 @@ index 6f27b78b6..fe46ee65b 100644
                                          episodeListGroupedEpisodes = episodeListGroupedEpisodes,
                                          episodeListSeasons = episodeListSeasons,
                                          episodeListCurrentSeason = currentEpisodeListSeason,
-@@ -2250,6 +2251,7 @@ private fun MetaDetails.toMetaPreview(): MetaPreview =
+@@ -2438,6 +2439,7 @@ private fun configuredMetaSectionGroups(
  
  private fun LazyListScope.configuredMetaSectionItems(
      settings: MetaScreenSettingsUiState,
 +    episodeExtraRatings: Map<String, Map<Pair<Int, Int>, Double>> = emptyMap(), // Nuvio fork
+     sectionGroups: List<DetailSectionGroup>,
      isMdbListActive: Boolean,
-     meta: MetaDetails,
-     isTablet: Boolean,
-@@ -2368,7 +2370,6 @@ private fun LazyListScope.configuredMetaSectionItems(
+     ratingOrder: List<String>,
+@@ -2539,7 +2541,6 @@ private fun LazyListScope.configuredMetaSectionItems(
                      commentsPageCount = commentsPageCount,
                      commentsError = commentsError,
                      episodeImdbRatings = episodeImdbRatings,

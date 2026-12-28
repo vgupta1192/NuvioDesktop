@@ -1,10 +1,22 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ImdbEpisodeRatingsRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ImdbEpisodeRatingsRepository.kt
-index b0916c5..5a1c0ad 100644
+index 5144fd6ab..55f379092 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ImdbEpisodeRatingsRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/ImdbEpisodeRatingsRepository.kt
-@@ -89,7 +89,21 @@ object ImdbEpisodeRatingsRepository {
-         }
+@@ -47,7 +47,7 @@ object ImdbEpisodeRatingsRepository {
+         val deferred = mutex.withLock {
+             inFlight[cacheKey] ?: scope.async {
+                 try {
+-                    fetchEpisodeRatings(tmdbId = normalizedTmdbId).also { episodes ->
++                    fetchEpisodeRatings(imdbId = normalizedImdbId, tmdbId = normalizedTmdbId).also { episodes ->
+                         mutex.withLock {
+                             cache[cacheKey] = CacheEntry(
+                                 episodes = episodes,
+@@ -73,9 +73,23 @@ object ImdbEpisodeRatingsRepository {
+         inFlight.clear()
+     }
  
+-    private suspend fun fetchEpisodeRatings(tmdbId: Int?): List<ExternalEpisodeRating> {
++    private suspend fun fetchEpisodeRatings(imdbId: String?, tmdbId: Int?): List<ExternalEpisodeRating> {
          if (tmdbId != null) {
 -            return toEpisodeRatings(SeriesGraphApi.getSeasonRatings(tmdbId))
 +            val graph = toEpisodeRatings(SeriesGraphApi.getSeasonRatings(tmdbId))
@@ -27,7 +39,7 @@ index b0916c5..5a1c0ad 100644
          return emptyList()
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/OmdbEpisodeRatings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/OmdbEpisodeRatings.kt
 new file mode 100644
-index 0000000..9985778
+index 000000000..99857783d
 --- /dev/null
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/OmdbEpisodeRatings.kt
 @@ -0,0 +1,65 @@
@@ -97,7 +109,7 @@ index 0000000..9985778
 +    }
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt
-index 67f3dfd..10ed492 100644
+index 67f3dfd0d..10ed492ff 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt
 @@ -1,12 +1,19 @@
@@ -170,7 +182,7 @@ index 67f3dfd..10ed492 100644
          SettingsGroup(isTablet = isTablet) {
              SettingsSwitchRow(
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
-index f227325..2afc923 100644
+index f2273252a..2afc92325 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPrefs.kt
 @@ -62,6 +62,7 @@ object ForkPrefs {

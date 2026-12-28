@@ -1,20 +1,20 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/tracking/TrackingProviderBootstrap.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/tracking/TrackingProviderBootstrap.kt
-index 9834e8703..8faaa131e 100644
+index 62f8f26cc..b8f3d544e 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/tracking/TrackingProviderBootstrap.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/tracking/TrackingProviderBootstrap.kt
-@@ -19,6 +19,7 @@ import com.nuvio.app.features.watching.sync.TraktWatchedSyncAdapter
+@@ -22,6 +22,7 @@ import com.nuvio.app.features.watching.sync.TraktWatchedSyncAdapter
  
  fun ensureTrackingProvidersRegistered() {
      MdbListTracker.register()
 +    TrackingProviderRegistry.registerScrobbler(com.nuvio.app.features.tracking.WeTrakrRepository) // Nuvio fork: WeTrakr
      TraktAuthRepository.descriptor
      TraktScrobbleRepository.ensureRegistered()
-     SimklAuthRepository.descriptor
+     TraktSyncRepository.state
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
-index d637d6285..e6fe1f299 100644
+index 87e0b8b13..eaa69a46f 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
-@@ -49,14 +49,14 @@ private data class StoredPosterCardStylePreferences(
+@@ -51,14 +51,14 @@ private data class StoredPosterCardStylePreferences(
      val hideLabelsEnabled: Boolean = false,
      val hoverPreviewEnabled: Boolean = true,
      val hoverPreviewOpenDelayMillis: Int = DefaultHoverPreviewOpenDelayMillis,
@@ -31,7 +31,7 @@ index d637d6285..e6fe1f299 100644
      val netflixPrevTrailerSoundEnabled: Boolean = false,
      val netflixPrevCwStyle: ContinueWatchingSectionStyle = ContinueWatchingSectionStyle.Card,
      val liveTvNetflixStyleEnabled: Boolean = false,
-@@ -75,14 +75,14 @@ data class PosterCardStyleUiState(
+@@ -79,14 +79,14 @@ data class PosterCardStyleUiState(
      val hideLabelsEnabled: Boolean = false,
      val hoverPreviewEnabled: Boolean = true,
      val hoverPreviewOpenDelayMillis: Int = DefaultHoverPreviewOpenDelayMillis,
@@ -100,10 +100,10 @@ index fb57d9d20..6b70bdfac 100644
          if (SimklConfig.CLIENT_ID.isBlank()) return@withContext emptyMap()
          try {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
-index 7c2b2d957..f9fe99c3e 100644
+index 4ea566214..3024d4d75 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt
-@@ -440,9 +440,9 @@ fun MetaDetailsScreen(
+@@ -456,9 +456,9 @@ fun MetaDetailsScreen(
              tmdbId = tmdbId,
              addonEpisodes = metaForRatings.videos.map { AddonEpisodeAirDate(it.season, it.episode, it.released) },
          )
@@ -183,10 +183,10 @@ index decf75c68..605e25a13 100644
          episodeCardStyle = MetaEpisodeCardStyle.Horizontal
          blurUnwatchedEpisodes = false
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
-index 2ca35bc18..a84b2fac0 100644
+index 579cbe545..ea7b3def8 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
-@@ -1618,11 +1618,26 @@ private fun EpisodeExtraRatingBadges(
+@@ -1654,11 +1654,26 @@ private fun EpisodeExtraRatingBadges(
      textSize: androidx.compose.ui.unit.TextUnit,
  ) {
      extras.forEach { (source, value) ->
@@ -213,7 +213,7 @@ index 2ca35bc18..a84b2fac0 100644
                  "Simkl" -> androidx.compose.foundation.Image(
                      painter = painterResource(Res.drawable.simkl_logo_glyph),
                      contentDescription = source,
-@@ -1640,7 +1655,7 @@ private fun EpisodeExtraRatingBadges(
+@@ -1676,7 +1691,7 @@ private fun EpisodeExtraRatingBadges(
              Text(
                  text = String.format(Locale.US, "%.1f", value),
                  style = MaterialTheme.typography.labelSmall.copy(fontSize = textSize),
@@ -223,10 +223,10 @@ index 2ca35bc18..a84b2fac0 100644
              )
          }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
-index d59838031..3a4dd1c17 100644
+index faa2b11e8..ba8346868 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
-@@ -159,30 +159,6 @@ internal fun LazyListScope.advancedSettingsContent(
+@@ -191,30 +191,6 @@ internal fun LazyListScope.advancedSettingsContent(
              }
          }
      }
@@ -254,9 +254,9 @@ index d59838031..3a4dd1c17 100644
 -            }
 -        }
 -    }
-     item {
-         SettingsSection(
-             title = stringResource(Res.string.settings_advanced_section_cache),
+     if (ControllerSoundSettings.isSupported) {
+         item {
+             val soundsEnabledFlow = remember {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DiscordRichPresenceRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DiscordRichPresenceRepository.kt
 index a564f67d6..46e4d7b85 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/DiscordRichPresenceRepository.kt
@@ -471,10 +471,10 @@ index e11f00495..68c069047 100644
      }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
-index 0ce8b0a95..7e24e1661 100644
+index 8c5581be4..6ecb79e1b 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
-@@ -204,6 +204,7 @@ internal fun TrackingProviderCards(
+@@ -224,6 +224,7 @@ internal fun TrackingProviderCards(
              modifier = Modifier.fillMaxWidth(),
          )
          MdbListProviderCard(Modifier.fillMaxWidth())

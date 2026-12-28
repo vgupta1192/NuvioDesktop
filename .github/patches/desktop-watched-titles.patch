@@ -1,8 +1,8 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt
-index 7f2936dab..9d0a98971 100644
+index e47eb247a..190db0575 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogScreen.kt
-@@ -272,8 +272,14 @@ fun CatalogScreen(
+@@ -273,8 +273,14 @@ fun CatalogScreen(
                      }
              }
          }
@@ -145,10 +145,10 @@ index e41002dfd..aaf7de208 100644
              onLongClick = itemOnLongClick,
          )
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/PosterGrid.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/PosterGrid.kt
-index 32cf7312f..f7bdea6bd 100644
+index 0a25a1f97..d4b1f1802 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/PosterGrid.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/PosterGrid.kt
-@@ -40,6 +40,8 @@ import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
+@@ -41,6 +41,8 @@ import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
  import com.nuvio.app.features.home.MetaPreview
  import com.nuvio.app.features.home.PosterShape
  import com.nuvio.app.features.watching.application.WatchingState
@@ -157,7 +157,7 @@ index 32cf7312f..f7bdea6bd 100644
  import com.nuvio.app.isDesktop
  
  internal fun posterGridColumnCountForWidth(screenWidth: Dp): Int =
-@@ -52,10 +54,12 @@ internal fun PosterGridRow(
+@@ -53,10 +55,12 @@ internal fun PosterGridRow(
      modifier: Modifier = Modifier,
      watchedKeys: Set<String> = emptySet(),
      fullyWatchedSeriesKeys: Set<String> = emptySet(),
@@ -170,7 +170,7 @@ index 32cf7312f..f7bdea6bd 100644
  
      Row(
          modifier = modifier.fillMaxWidth(),
-@@ -63,16 +67,19 @@ internal fun PosterGridRow(
+@@ -64,16 +68,19 @@ internal fun PosterGridRow(
          verticalAlignment = Alignment.Top,
      ) {
          items.forEach { item ->
@@ -233,12 +233,12 @@ index ade7da962..f1a1b57eb 100644
                      onPosterLongClick = onPosterLongClick,
                  )
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContentDiscoverySettingsPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContentDiscoverySettingsPage.kt
-index 21d6c6663..418100d01 100644
+index 1b40b2b91..91c6488ec 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContentDiscoverySettingsPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContentDiscoverySettingsPage.kt
-@@ -27,6 +27,9 @@ internal fun LazyListScope.contentDiscoveryContent(
-     onPluginsClick: () -> Unit,
-     onMediaServersClick: () -> Unit,
+@@ -34,6 +34,9 @@ internal fun LazyListScope.contentDiscoveryContent(
+     onCatalogsClick: () -> Unit,
+     onCollectionsClick: () -> Unit,
  ) {
 +    item {
 +        DxWatchedTitlesSettingsSection(isTablet = isTablet) // Nuvio fork: watched titles hook

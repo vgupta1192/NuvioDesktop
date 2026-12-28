@@ -201,10 +201,10 @@ index 000000000..99d5e2a3d
 +    return Color(r1 + m, g1 + m, b1 + m, alpha)
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/Components.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/Components.kt
-index 0173969b6..088e20801 100644
+index 9a578c4c8..67b25f2ed 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/Components.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/Components.kt
-@@ -87,6 +87,11 @@ fun NuvioScreen(
+@@ -89,6 +89,11 @@ fun NuvioScreen(
  ) {
      val tokens = MaterialTheme.nuvio
      val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -216,15 +216,15 @@ index 0173969b6..088e20801 100644
      val scrollViewportModifier = if (isDesktop) {
          com.nuvio.app.controller.RegisterControllerVerticalScroll(lazyListState = listState)
      } else {
-@@ -95,7 +100,7 @@ fun NuvioScreen(
+@@ -97,7 +102,7 @@ fun NuvioScreen(
      Box(
          modifier = modifier
              .fillMaxSize()
 -            .background(tokens.colors.background),
 +            .background(screenBackground),
      ) {
-         LazyColumn(
-             state = listState,
+         backdrop?.invoke()
+         NuvioReorderableLazyColumn(
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/DynamicArtworkBackground.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/DynamicArtworkBackground.kt
 new file mode 100644
 index 000000000..04b4f22ff
@@ -331,7 +331,7 @@ index 000000000..04b4f22ff
 +    )
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogData.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogData.kt
-index bc23bb5fc..7fd6378dc 100644
+index 4514d36dd..1ef6aae47 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogData.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogData.kt
 @@ -85,10 +85,31 @@ suspend fun fetchCatalogPage(
@@ -481,7 +481,7 @@ index c6f04ae6f..3f54416fe 100644
                              it.id, it.type, it.name, it.poster, it.banner, it.logo,
                              it.posterShape.name, it.description, it.releaseInfo, it.imdbRating,
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeScreen.kt
-index 85f5be491..600e52edf 100644
+index 8746baeba..96b9a6ca3 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeScreen.kt
 @@ -32,6 +32,7 @@ import com.nuvio.app.core.network.NetworkStatusRepository
@@ -492,24 +492,24 @@ index 85f5be491..600e52edf 100644
  import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
  import com.nuvio.app.core.ui.ScreenActivityEffect
  import com.nuvio.app.core.ui.NuvioScreen
-@@ -1058,6 +1059,8 @@ fun HomeScreen(
-             topChromePadding
+@@ -1180,6 +1181,8 @@ fun HomeScreen(
+         } else {
+             null
          }
- 
 +        var activeHeroArtworkUrl by remember { mutableStateOf<String?>(null) }
 +        DynamicArtworkBackground(artworkUrl = activeHeroArtworkUrl) {
          NuvioScreen(
-             modifier = Modifier.fillMaxSize().then(heroStretchModifier),
-             horizontalPadding = 0.dp,
-@@ -1084,6 +1087,7 @@ fun HomeScreen(
-                             homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
+             modifier = Modifier
+                 .fillMaxSize()
+@@ -1210,6 +1213,7 @@ fun HomeScreen(
                                  items = homeHeroState.items,
+                                 backdrop = backdrop,
                                  modifier = Modifier,
 +                                onActiveArtworkChange = { url -> activeHeroArtworkUrl = url },
                                  viewportHeight = maxHeight,
                                  mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
                                  sectionPadding = if (isDesktop) homeSectionPadding else null,
-@@ -1308,6 +1312,7 @@ fun HomeScreen(
+@@ -1435,6 +1439,7 @@ fun HomeScreen(
                  }
              }
          }
@@ -518,7 +518,7 @@ index 85f5be491..600e52edf 100644
  }
  
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt
-index 98580405a..675817804 100644
+index 1355ff305..d5d7e829a 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeHeroSection.kt
 @@ -13,6 +13,14 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -536,15 +536,15 @@ index 98580405a..675817804 100644
  import androidx.compose.foundation.layout.BoxWithConstraints
  import androidx.compose.foundation.layout.Column
  import androidx.compose.foundation.layout.Row
-@@ -148,6 +156,7 @@ fun HomeHeroSection(
-     showImdbRating: Boolean = true,
-     showMdbListRatings: Boolean = false,
+@@ -158,6 +166,7 @@ internal fun HomeHeroSection(
+     backdrop: HomeBackdropState? = null,
+     ratingOrder: List<String> = emptyList(),
      onItemClick: ((MetaPreview) -> Unit)? = null,
 +    onActiveArtworkChange: ((String?) -> Unit)? = null,
  ) {
      if (items.isEmpty()) return
  
-@@ -183,6 +192,7 @@ fun HomeHeroSection(
+@@ -183,6 +192,7 @@ internal fun HomeHeroSection(
          // The banner stays on its title while that title's trailer is loading or playing.
          if (!active || items.size <= 1 || heroTrailerActive) return@ScreenActivityEffect
          if (heroRotationIntervalMs <= 0L) return@ScreenActivityEffect // Nuvio fork: rotation off
@@ -552,7 +552,7 @@ index 98580405a..675817804 100644
          delay(heroRotationIntervalMs)
          while (
              pagerState.isScrollInProgress ||
-@@ -196,6 +206,16 @@ fun HomeHeroSection(
+@@ -196,6 +206,16 @@ internal fun HomeHeroSection(
          pagerState.animateScrollToPage(nextPage)
      }
  
@@ -569,7 +569,7 @@ index 98580405a..675817804 100644
      BoxWithConstraints(
          modifier = modifier
              .fillMaxWidth()
-@@ -626,19 +646,24 @@ private fun DefaultHomeHeroFrame(
+@@ -655,19 +675,24 @@ private fun DefaultHomeHeroFrame(
              includePagerNeighbors = includePagerNeighbors,
          )
  
@@ -603,7 +603,7 @@ index 98580405a..675817804 100644
          )
  
          Box(
-@@ -646,14 +671,10 @@ private fun DefaultHomeHeroFrame(
+@@ -675,14 +700,10 @@ private fun DefaultHomeHeroFrame(
                  .fillMaxWidth()
                  .height(layout.bottomFadeHeight)
                  .align(Alignment.BottomCenter)

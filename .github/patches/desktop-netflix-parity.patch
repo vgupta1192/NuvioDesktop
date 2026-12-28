@@ -23,7 +23,7 @@ index 629f8dae7..2517411fd 100644
 +    <string name="settings_netflix_style_description">Hover preview after a short delay with a muted trailer, a muted trailer in the details hero (where supported), landscape Continue Watching cards with a progress bar, and Live TV cards with a muted channel preview. Turn off to restore your previous settings.</string>
  </resources>
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
-index 7138794f7..3b6570e5d 100644
+index e10011a88..87e0b8b13 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/core/ui/PosterCardStyleRepository.kt
 @@ -1,5 +1,8 @@
@@ -32,28 +32,28 @@ index 7138794f7..3b6570e5d 100644
 +import com.nuvio.app.core.build.AppFeaturePolicy
 +import com.nuvio.app.features.details.HeroTrailerAudioState
 +import com.nuvio.app.features.details.MetaScreenSettingsRepository
+ import com.nuvio.app.features.details.MetaScreenBackgroundMode
  import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
  import com.nuvio.app.features.watchprogress.ContinueWatchingSectionStyle
- import kotlinx.coroutines.flow.MutableStateFlow
-@@ -57,6 +60,8 @@ private data class StoredPosterCardStylePreferences(
+@@ -60,6 +63,8 @@ private data class StoredPosterCardStylePreferences(
      val netflixPrevCwStyle: ContinueWatchingSectionStyle = ContinueWatchingSectionStyle.Card,
      val liveTvNetflixStyleEnabled: Boolean = false,
      val liveTvNetflixPrevEnabled: Boolean = false,
 +    val netflixPrevHeroTrailer: Boolean = false,
 +    val netflixPrevHeroMuted: Boolean = true,
+     val homeBackgroundMode: String? = null,
      val alwaysShowLandscapeClearlogo: Boolean = false,
      val animatedArtworkMode: String = AnimatedArtworkMode.Always.name,
- )
-@@ -80,6 +85,8 @@ data class PosterCardStyleUiState(
+@@ -86,6 +91,8 @@ data class PosterCardStyleUiState(
      val netflixPrevCwStyle: ContinueWatchingSectionStyle = ContinueWatchingSectionStyle.Card,
      val liveTvNetflixStyleEnabled: Boolean = false,
      val liveTvNetflixPrevEnabled: Boolean = false,
 +    val netflixPrevHeroTrailer: Boolean = false,
 +    val netflixPrevHeroMuted: Boolean = true,
+     val homeBackgroundMode: MetaScreenBackgroundMode = DefaultHomeBackgroundMode,
      val alwaysShowLandscapeClearlogo: Boolean = false,
      val animatedArtworkMode: AnimatedArtworkMode = AnimatedArtworkMode.Always,
- )
-@@ -205,6 +212,8 @@ object PosterCardStyleRepository {
+@@ -234,6 +241,8 @@ object PosterCardStyleRepository {
          ContinueWatchingPreferencesRepository.ensureLoaded()
          val current = _uiState.value
          if (current.netflixStyleEnabled == enabled) return
@@ -62,7 +62,7 @@ index 7138794f7..3b6570e5d 100644
          if (enabled) {
              _uiState.value = current.copy(
                  netflixStyleEnabled = true,
-@@ -219,8 +228,14 @@ object PosterCardStyleRepository {
+@@ -248,8 +257,14 @@ object PosterCardStyleRepository {
                  hoverPreviewTrailerSoundEnabled = false,
                  liveTvNetflixPrevEnabled = current.liveTvNetflixStyleEnabled,
                  liveTvNetflixStyleEnabled = true,
@@ -77,7 +77,7 @@ index 7138794f7..3b6570e5d 100644
          } else {
              _uiState.value = current.copy(
                  netflixStyleEnabled = false,
-@@ -231,6 +246,10 @@ object PosterCardStyleRepository {
+@@ -260,6 +275,10 @@ object PosterCardStyleRepository {
                  liveTvNetflixStyleEnabled = current.liveTvNetflixPrevEnabled,
              )
              ContinueWatchingPreferencesRepository.setStyle(current.netflixPrevCwStyle)
@@ -88,33 +88,33 @@ index 7138794f7..3b6570e5d 100644
          }
          persist()
      }
-@@ -259,6 +278,8 @@ object PosterCardStyleRepository {
+@@ -289,6 +308,8 @@ object PosterCardStyleRepository {
              netflixPrevCwStyle = _uiState.value.netflixPrevCwStyle,
              liveTvNetflixStyleEnabled = _uiState.value.liveTvNetflixStyleEnabled,
              liveTvNetflixPrevEnabled = _uiState.value.liveTvNetflixPrevEnabled,
 +            netflixPrevHeroTrailer = _uiState.value.netflixPrevHeroTrailer,
 +            netflixPrevHeroMuted = _uiState.value.netflixPrevHeroMuted,
+             homeBackgroundMode = _uiState.value.homeBackgroundMode,
              animatedArtworkMode = _uiState.value.animatedArtworkMode,
          )
-         if (_uiState.value == defaults) return
-@@ -306,6 +327,8 @@ object PosterCardStyleRepository {
+@@ -338,6 +359,8 @@ object PosterCardStyleRepository {
                  netflixPrevCwStyle = stored.netflixPrevCwStyle,
                  liveTvNetflixStyleEnabled = stored.liveTvNetflixStyleEnabled,
                  liveTvNetflixPrevEnabled = stored.liveTvNetflixPrevEnabled,
 +                netflixPrevHeroTrailer = stored.netflixPrevHeroTrailer,
 +                netflixPrevHeroMuted = stored.netflixPrevHeroMuted,
+                 homeBackgroundMode = MetaScreenBackgroundMode.parse(stored.homeBackgroundMode)
+                     ?: DefaultHomeBackgroundMode,
                  alwaysShowLandscapeClearlogo = stored.alwaysShowLandscapeClearlogo,
-                 animatedArtworkMode = AnimatedArtworkMode.entries
-                     .firstOrNull { it.name == stored.animatedArtworkMode }
-@@ -338,6 +361,8 @@ object PosterCardStyleRepository {
+@@ -374,6 +397,8 @@ object PosterCardStyleRepository {
                      netflixPrevCwStyle = _uiState.value.netflixPrevCwStyle,
                      liveTvNetflixStyleEnabled = _uiState.value.liveTvNetflixStyleEnabled,
                      liveTvNetflixPrevEnabled = _uiState.value.liveTvNetflixPrevEnabled,
 +                    netflixPrevHeroTrailer = _uiState.value.netflixPrevHeroTrailer,
 +                    netflixPrevHeroMuted = _uiState.value.netflixPrevHeroMuted,
+                     homeBackgroundMode = MetaScreenBackgroundMode.persist(_uiState.value.homeBackgroundMode),
                      alwaysShowLandscapeClearlogo = _uiState.value.alwaysShowLandscapeClearlogo,
                      animatedArtworkMode = _uiState.value.animatedArtworkMode.name,
-                 ),
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/HeroTrailerAudioState.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/HeroTrailerAudioState.kt
 index b0b3a4472..fa0fd1ed8 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/HeroTrailerAudioState.kt

@@ -115,7 +115,7 @@ index ae4fa7190..dcccae005 100644
      resizeMode = nextMode
      lastSyncedSettingsResizeMode = nextMode
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
-index b76551cad..af5efd4bd 100644
+index b48ab5697..05ca42fa9 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
 @@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
@@ -126,24 +126,24 @@ index b76551cad..af5efd4bd 100644
  import androidx.compose.runtime.DisposableEffect
  import androidx.compose.ui.graphics.Color
  import androidx.compose.ui.Modifier
-@@ -623,6 +624,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
-         if (renderPlayerSurface) {
-             val surfaceSource = currentPlayerSurfaceSource
+@@ -672,6 +673,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
              val sourceAvailable = surfaceSource != null
+             // Resume and track effects identify a torrent by its logical URL, even after it resolves to HTTP.
+             val controllerSourceUrl = activeSourceUrl.takeIf { sourceAvailable }
 +            CompositionLocalProvider(LocalLiveTvWideBars provides liveTvWideBars) {
              PlatformPlayerSurface(
                  sourceUrl = surfaceSource?.sourceUrl.orEmpty(),
                  sourceAvailable = sourceAvailable,
-@@ -635,7 +637,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
-                 playWhenReady = shouldPlay && sourceAvailable,
+@@ -686,7 +688,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                  initialPositionMs = surfaceSource?.initialPositionMs,
+                 initialProgressFraction = surfaceSource?.initialProgressFraction,
                  initialPositionRequestKey = surfaceSource?.initialPositionRequestKey,
 -                resizeMode = if (partyPanelInset > 0.dp) PlayerResizeMode.Fit else resizeMode,
 +                resizeMode = if (partyPanelInset > 0.dp) PlayerResizeMode.Fit else effectiveResizeMode,
                  playbackEngine = playbackEngineOverride ?: resolvedAutoEngine,
                  playerControlsState = playerControlsState,
                  onPlayerControlsAction = { action -> handlePlayerControlsAction(action) },
-@@ -701,6 +703,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
+@@ -763,6 +765,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                      }
                  },
              )
@@ -151,7 +151,7 @@ index b76551cad..af5efd4bd 100644
          }
  
          AnimatedVisibility(
-@@ -815,7 +818,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
+@@ -880,7 +883,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
              playbackSnapshot = playbackSnapshot,
              displayedPositionMs = displayedPositionMs,
              metrics = metrics,

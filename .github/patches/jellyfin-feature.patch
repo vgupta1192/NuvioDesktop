@@ -73,11 +73,11 @@ index 2bb612984..540bf5ea8 100644
                      id = "sidebar_library",
                      label = stringResource(Res.string.compose_nav_library),
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-index 89cee1853..f23c38618 100644
+index c8493f98c..5e95aba4f 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-@@ -125,6 +125,12 @@ import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
- import com.nuvio.app.features.home.buildHomeCatalogDefinitions
+@@ -132,6 +132,12 @@ import com.nuvio.app.features.home.buildHomeCatalogDefinitions
+ import com.nuvio.app.features.home.isRewatchRunCard
  import com.nuvio.app.features.home.opensDetails
  import com.nuvio.app.features.home.components.shouldBlurContinueWatchingArtwork
 +import com.nuvio.app.features.jellyfin.JELLYFIN_META_ID_PREFIX
@@ -89,7 +89,7 @@ index 89cee1853..f23c38618 100644
  import com.nuvio.app.features.library.LibraryItem
  import com.nuvio.app.features.library.LibraryMembershipLookup
  import com.nuvio.app.features.library.LocalLibraryMembershipLookup
-@@ -986,6 +992,45 @@ internal fun MainAppContent(
+@@ -1008,6 +1014,45 @@ internal fun MainAppContent(
              navController.navigate(PlayerRoute(launchId = launchId, title = playerLaunch.title))
          }
  
@@ -135,7 +135,7 @@ index 89cee1853..f23c38618 100644
          fun openExternalStreamUrl(url: String): Boolean {
              val opened = runCatching {
                  uriHandler.openUri(url)
-@@ -1583,9 +1628,22 @@ internal fun MainAppContent(
+@@ -1643,9 +1688,22 @@ internal fun MainAppContent(
                          actions = { isTabletLayout ->
                              AppTabActions(
                                  onCatalogClick = onCatalogClick,
@@ -160,7 +160,7 @@ index 89cee1853..f23c38618 100644
                                  },
                                  onLibraryPosterClick = { item ->
                                      navController.navigate(
-@@ -1866,6 +1924,14 @@ internal fun MainAppContent(
+@@ -1929,6 +1987,14 @@ internal fun MainAppContent(
                      val onBack = rememberGuardedPopBackStack(navController, route)
                      LiveTvScreen(onBack = onBack, onPlay = ::openLiveTvChannel)
                  }
@@ -2242,10 +2242,10 @@ index ded9279d3..57bea73c7 100644
          if (canReuseRequestState(forceRefresh, requestKey, lastRequestKey)) return
          lastRequestKey = requestKey
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
-index 52f333846..1d711a58a 100644
+index 7103b853c..db832c974 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
-@@ -1336,6 +1336,12 @@ object WatchProgressRepository {
+@@ -1369,6 +1369,12 @@ object WatchProgressRepository {
          ) {
              return
          }

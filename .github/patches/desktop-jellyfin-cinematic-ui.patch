@@ -1,8 +1,8 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-index 06c3b4d0e..e67ac0ae6 100644
+index 586475677..0032294d9 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/MainAppContent.kt
-@@ -1847,11 +1847,26 @@ internal fun MainAppContent(
+@@ -1995,11 +1995,26 @@ internal fun MainAppContent(
                  }
                  entry<JellyfinRoute> { route ->
                      val onBack = rememberGuardedPopBackStack(navController, route)
@@ -32,10 +32,10 @@ index 06c3b4d0e..e67ac0ae6 100644
                  entry<DownloadsRoute> { route ->
                      DownloadsDestination(
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailCastSection.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailCastSection.kt
-index 4a8cc86a8..5c1def667 100644
+index 7ad9340ff..3a997ba73 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailCastSection.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailCastSection.kt
-@@ -89,7 +89,9 @@ fun DetailCastSection(
+@@ -90,7 +90,9 @@ fun DetailCastSection(
                          sizing = sizing,
                          sharedTransitionScope = sharedTransitionScope,
                          animatedVisibilityScope = animatedVisibilityScope,
@@ -2065,7 +2065,7 @@ index 76e8719b0..08ed3fab9 100644
 -    }
 -}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tmdb/TmdbMetadataService.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tmdb/TmdbMetadataService.kt
-index 30ee6fd99..35c64824d 100644
+index a64106bc4..d4f4b6a83 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tmdb/TmdbMetadataService.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/tmdb/TmdbMetadataService.kt
 @@ -4,6 +4,7 @@ import com.nuvio.app.isDesktop
@@ -2101,7 +2101,7 @@ index 30ee6fd99..35c64824d 100644
      suspend fun fetchPersonDetail(
          personId: Int,
          preferCrewCredits: Boolean? = null,
-@@ -2251,3 +2270,15 @@ internal data class TmdbDiscoverResult(
+@@ -2265,3 +2284,15 @@ internal data class TmdbDiscoverResult(
      @SerialName("vote_average") val voteAverage: Double? = null,
      @SerialName("vote_count") val voteCount: Int? = null,
  )
@@ -2132,7 +2132,7 @@ index 629c2f969..210f006fd 100644
 +    }.getOrNull()
  }
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/updater/AppUpdaterPlatform.desktop.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/updater/AppUpdaterPlatform.desktop.kt
-index 1a2719263..c5e9a8630 100644
+index 689cb59c4..6b157f827 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/updater/AppUpdaterPlatform.desktop.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/updater/AppUpdaterPlatform.desktop.kt
 @@ -148,7 +148,31 @@ actual object AppUpdaterPlatform {
@@ -2167,4 +2167,4 @@ index 1a2719263..c5e9a8630 100644
 +        }
      }
  
-     private fun updatesDir(): File =
+     private fun launchInstaller(updateFile: File) {

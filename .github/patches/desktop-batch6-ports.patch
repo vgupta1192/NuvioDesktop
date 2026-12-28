@@ -1,8 +1,8 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonRepository.kt
-index 1e24117ba..108e9573b 100644
+index 5a15e2ea3..8fcb0f8e3 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonRepository.kt
-@@ -75,6 +75,7 @@ object AddonRepository {
+@@ -80,6 +80,7 @@ object AddonRepository {
          val storedUrls = dedupeManifestUrls(AddonStorage.loadInstalledAddonUrls(currentProfileId))
          val enabledByUrl = loadLocalEnabledStates()
          log.d { "initialize() — local addon count: ${storedUrls.size}" }
@@ -10,7 +10,7 @@ index 1e24117ba..108e9573b 100644
          if (storedUrls.isEmpty()) return
  
          val existingByUrl = _uiState.value.addons.associateBy(ManagedAddon::manifestUrl)
-@@ -307,6 +308,19 @@ object AddonRepository {
+@@ -313,6 +314,19 @@ object AddonRepository {
          }
      }
  
@@ -31,7 +31,7 @@ index 1e24117ba..108e9573b 100644
          _uiState.value.addons.filter { it.enabled }.distinctBy { it.manifestUrl }.forEach { addon ->
              refreshAddon(
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogData.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogData.kt
-index b4d3efa6d..bc23bb5fc 100644
+index f25b330e5..4514d36dd 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogData.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/catalog/CatalogData.kt
 @@ -89,10 +89,12 @@ suspend fun fetchCatalogPage(
@@ -52,10 +52,10 @@ index b4d3efa6d..bc23bb5fc 100644
          (skip ?: 0) + parsed.rawItemCount
      } else {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
-index a84b2fac0..a16a27511 100644
+index ea7b3def8..5f931b623 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailSeriesContent.kt
-@@ -185,6 +185,9 @@ fun DetailSeriesContent(
+@@ -190,6 +190,9 @@ fun DetailSeriesContent(
          ?.takeIf { it in groupedEpisodes }
          ?: defaultSeason
  
@@ -65,7 +65,7 @@ index a84b2fac0..a16a27511 100644
      BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
          val sizing = seriesContentSizing(maxWidth.value)
          val containerWidthDp = maxWidth.value
-@@ -228,6 +231,12 @@ fun DetailSeriesContent(
+@@ -233,6 +236,12 @@ fun DetailSeriesContent(
                              },
                          )
                      }
@@ -78,7 +78,7 @@ index a84b2fac0..a16a27511 100644
                      if (episodeRatings.isNotEmpty()) { // Nuvio fork: episode rating map
                          var showRatingMap by remember { mutableStateOf(false) }
                          Text(
-@@ -246,7 +255,25 @@ fun DetailSeriesContent(
+@@ -251,7 +260,25 @@ fun DetailSeriesContent(
                              }
                          }
                      }
@@ -105,10 +105,10 @@ index a84b2fac0..a16a27511 100644
                      if (episodeCardStyle == MetaEpisodeCardStyle.Horizontal) {
                          EpisodeHorizontalRow(
                              episodes = seasonEpisodes,
-@@ -260,7 +287,7 @@ fun DetailSeriesContent(
-                             episodeRatings = episodeRatings,
-                             episodeRatingsVisibility = episodeRatingsVisibility,
+@@ -267,7 +294,7 @@ fun DetailSeriesContent(
+                             rewatchedEpisodes = rewatchedEpisodes,
                              blurUnwatchedEpisodes = blurUnwatchedEpisodes,
+                             focusedEpisode = focusedEpisode?.takeIf { seasonForContent == focusedSeason },
 -                            preferredEpisodeNumber = preferredEpisodeNumberForSeason(
 +                            preferredEpisodeNumber = jumpEpisode ?: preferredEpisodeNumberForSeason(
                                  displayedSeasonNumber = seasonForContent,
@@ -348,10 +348,10 @@ index 000000000..c6f04ae6f
 +    }.getOrDefault(emptyMap())
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeRepository.kt
-index 22dea6ed2..1bd7353da 100644
+index 620df5f68..38a90b75f 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeRepository.kt
-@@ -54,6 +54,7 @@ object HomeRepository {
+@@ -56,6 +56,7 @@ object HomeRepository {
      private var collectionHeroRequestKey: String? = null
      private var lastPublishedCatalogHeroEmpty: Boolean = true
      private var lastErrorMessage: String? = null
@@ -359,7 +359,7 @@ index 22dea6ed2..1bd7353da 100644
  
      fun refresh(
          addons: List<ManagedAddon>,
-@@ -100,6 +101,14 @@ object HomeRepository {
+@@ -102,6 +103,14 @@ object HomeRepository {
          }
  
          activeJob?.cancel()
@@ -374,7 +374,7 @@ index 22dea6ed2..1bd7353da 100644
          _uiState.update { it.copy(isLoading = true, errorMessage = null) }
          activeJob = scope.launch {
              val settingsSnapshot = HomeCatalogSettingsRepository.snapshot()
-@@ -194,6 +203,7 @@ object HomeRepository {
+@@ -196,6 +205,7 @@ object HomeRepository {
              if (activeRequestKey != requestKey) return@launch
  
              cachedSections = loadedSections.toMap()
@@ -415,10 +415,10 @@ index b1c9c4127..000928876 100644
  @Composable
  internal fun LibraryCalendarHost(items: List<LibraryItem>, onPosterClick: ((LibraryItem) -> Unit)?) {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
-index 5753121e3..388c8bbbf 100644
+index 456a7f3fa..3cde83b78 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
-@@ -369,6 +369,7 @@ fun LibraryScreen(
+@@ -371,6 +371,7 @@ fun LibraryScreen(
                              actions = {
                                  if (sourceMode == LibraryViewMode.Saved) {
                                      LibraryCalendarButton() // Nuvio fork: library calendar
@@ -1125,7 +1125,7 @@ index 2a061fade..a8f896925 100644
                  }
                  Text(
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/mdblist/MdbListTrackingLibraryProvider.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/mdblist/MdbListTrackingLibraryProvider.kt
-index c2fa2ac4e..ef5b03696 100644
+index 497bf3a11..cbd37611f 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/mdblist/MdbListTrackingLibraryProvider.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/mdblist/MdbListTrackingLibraryProvider.kt
 @@ -22,7 +22,12 @@ class MdbListTrackingLibraryProvider(
@@ -1139,9 +1139,9 @@ index c2fa2ac4e..ef5b03696 100644
 +        library.find(contentId, contentType)?.let { item ->
 +            item.listKeys.isEmpty() || item.listKeys.any { key -> !isMdbListReadOnlyListKey(key) }
 +        } == true
+     override fun membershipLookup() = library.membershipLookup()
      override fun find(contentId: String): LibraryItem? = library.find(contentId)
  
-     override suspend fun membership(item: LibraryItem) = library.getMembershipSnapshot(item)
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt
 index ea3363e39..a2ec00c1b 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ForkPlayerPrefsSettings.kt

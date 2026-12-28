@@ -18,34 +18,34 @@ index d07601f15..08eeecdee 100644
      }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/trakt/TraktScrobbleRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/trakt/TraktScrobbleRepository.kt
-index 1cc9b6546..c0fd2d0ab 100644
+index 5b1123bfc..909ca4f87 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/trakt/TraktScrobbleRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/trakt/TraktScrobbleRepository.kt
-@@ -112,6 +112,7 @@ internal object TraktScrobbleRepository : TrackingScrobbler {
+@@ -123,6 +123,7 @@ internal object TraktScrobbleRepository : TrackingScrobbler {
          action: TrackingScrobbleAction,
          event: TrackingScrobbleEvent,
      ) {
 +        if (com.nuvio.app.features.settings.ForkPrefs.privateViewing.current()) return // Nuvio fork: private viewing
-         val item = buildItem(event.media) ?: return
-         sendScrobble(
-             profileId = profileId,
+         /*
+          * A playback that resumes above the completion bar is not a new viewing here. The player
+          * sends the start for the trackers that report a "watching now" state, and this one skips
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
-index 7536a8206..9454d72af 100644
+index db832c974..482b30141 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
-@@ -1158,6 +1158,7 @@ object WatchProgressRepository {
-         snapshot: PlayerPlaybackSnapshot,
+@@ -1191,6 +1191,7 @@ object WatchProgressRepository {
          syncRemote: Boolean = true,
+         contentEndPercent: Double? = null,
      ) {
 +        if (com.nuvio.app.features.settings.ForkPrefs.privateViewing.current()) return // Nuvio fork: private viewing
          ensureLoaded()
-         upsert(session = session, snapshot = snapshot, persist = true, syncRemote = syncRemote)
-     }
-@@ -1167,6 +1168,7 @@ object WatchProgressRepository {
-         snapshot: PlayerPlaybackSnapshot,
+         upsert(
+             session = session,
+@@ -1207,6 +1208,7 @@ object WatchProgressRepository {
          syncRemote: Boolean = true,
+         contentEndPercent: Double? = null,
      ) {
 +        if (com.nuvio.app.features.settings.ForkPrefs.privateViewing.current()) return // Nuvio fork: private viewing
          ensureLoaded()
-         upsert(session = session, snapshot = snapshot, persist = true, syncRemote = syncRemote)
-     }
+         upsert(
+             session = session,

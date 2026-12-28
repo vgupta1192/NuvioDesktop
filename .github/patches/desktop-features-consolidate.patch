@@ -1,8 +1,8 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
-index 856d5c2e0..d59838031 100644
+index 9274d0216..faa2b11e8 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
-@@ -85,107 +85,6 @@ internal fun LazyListScope.advancedSettingsContent(
+@@ -117,107 +117,6 @@ internal fun LazyListScope.advancedSettingsContent(
              }
          }
      }
@@ -110,7 +110,7 @@ index 856d5c2e0..d59838031 100644
      if (DesktopRendererSettings.isSupported) {
          item {
              val externallyControlled = remember { DesktopRendererSettings.isExternallyControlled }
-@@ -430,3 +329,107 @@ private fun SentryInfoSection(
+@@ -502,3 +401,107 @@ private fun SentryInfoSection(
          )
      }
  }
@@ -219,12 +219,12 @@ index 856d5c2e0..d59838031 100644
 +    }
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContentDiscoverySettingsPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContentDiscoverySettingsPage.kt
-index 418100d01..21d6c6663 100644
+index 91c6488ec..1b40b2b91 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContentDiscoverySettingsPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ContentDiscoverySettingsPage.kt
-@@ -27,9 +27,6 @@ internal fun LazyListScope.contentDiscoveryContent(
-     onPluginsClick: () -> Unit,
-     onMediaServersClick: () -> Unit,
+@@ -34,9 +34,6 @@ internal fun LazyListScope.contentDiscoveryContent(
+     onCatalogsClick: () -> Unit,
+     onCollectionsClick: () -> Unit,
  ) {
 -    item {
 -        DxWatchedTitlesSettingsSection(isTablet = isTablet) // Nuvio fork: watched titles hook
@@ -276,10 +276,10 @@ index 99d8563a9..ccc42c411 100644
      }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackVideoSettings.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackVideoSettings.kt
-index 3e3746fc0..6f99c6263 100644
+index 08b3c1134..2b354a41f 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackVideoSettings.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/PlaybackVideoSettings.kt
-@@ -170,8 +170,6 @@ internal fun PlaybackVideoSettings(
+@@ -179,8 +179,6 @@ internal fun PlaybackVideoSettings(
              }
          }
          PlayerEnhanceSettingsSection(isTablet = isTablet) // Nuvio fork: desktop picture & sound

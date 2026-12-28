@@ -1,29 +1,12 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
-index 01f05e3ee..0ce8b0a95 100644
+index 65c572943..8c5581be4 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/TrackingProviderCards.kt
-@@ -71,6 +71,7 @@ import com.nuvio.app.features.tracking.TrackingRefreshIntent
- import com.nuvio.app.features.trakt.TraktAuthRepository
+@@ -72,6 +72,7 @@ import com.nuvio.app.features.trakt.TraktAuthRepository
+ import com.nuvio.app.features.trakt.TraktSyncRepository
  import com.nuvio.app.features.trakt.TraktAuthUiState
  import com.nuvio.app.features.trakt.TraktBrandAsset
 +import com.nuvio.app.features.trakt.TraktConfig
  import com.nuvio.app.features.trakt.TraktConnectionMode
  import com.nuvio.app.features.trakt.traktBrandPainter
  import com.nuvio.app.features.watchprogress.WatchProgressSourceCoordinator
-@@ -188,10 +189,12 @@ internal fun TrackingProviderCards(
-         modifier = Modifier.fillMaxWidth(),
-         verticalArrangement = Arrangement.spacedBy(if (isTablet) 16.dp else 12.dp),
-     ) {
--        TraktProviderCard(
--            uiState = traktUiState,
--            modifier = Modifier.fillMaxWidth(),
--        )
-+        if (TraktConfig.CLIENT_ID.isNotBlank()) {
-+            TraktProviderCard(
-+                uiState = traktUiState,
-+                modifier = Modifier.fillMaxWidth(),
-+            )
-+        }
-         SimklProviderCard(
-             uiState = simklUiState,
-             isSyncing = syncState.isLoading,

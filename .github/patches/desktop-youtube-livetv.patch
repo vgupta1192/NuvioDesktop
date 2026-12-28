@@ -1,6 +1,6 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/autosync/AutoSyncLiveSources.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/autosync/AutoSyncLiveSources.kt
 new file mode 100644
-index 0000000..aa33e9e
+index 000000000..aa33e9ee6
 --- /dev/null
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/autosync/AutoSyncLiveSources.kt
 @@ -0,0 +1,20 @@
@@ -25,13 +25,13 @@ index 0000000..aa33e9e
 +    fun isLive(url: String): Boolean = url in urls
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeCatalogDefinitions.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeCatalogDefinitions.kt
-index 23b4e2d..683ab2a 100644
+index 40176b8df..de81de604 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeCatalogDefinitions.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeCatalogDefinitions.kt
-@@ -49,7 +49,7 @@ fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDef
+@@ -52,7 +52,7 @@ fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDef
      }.flatMap { (addon, manifest) ->
          manifest.catalogs
-             .filter { catalog -> catalog.extra.none { it.isRequired } }
+             .filter { catalog -> catalog.shouldShowOnHome() }
 -            .filterNot { catalog -> com.nuvio.app.features.livetv.isLiveTvContentType(catalog.type) } // Live TV only
 +            .filterNot { catalog -> com.nuvio.app.features.livetv.LiveTvCatalogFilter.isLiveTvCatalog(addon, catalog) } // Live TV only
              .map { catalog ->
@@ -39,7 +39,7 @@ index 23b4e2d..683ab2a 100644
                      key = "${manifest.id}:${catalog.type}:${catalog.id}",
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvCatalogFilter.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvCatalogFilter.kt
 new file mode 100644
-index 0000000..bcce7ff
+index 000000000..bcce7ffb1
 --- /dev/null
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvCatalogFilter.kt
 @@ -0,0 +1,45 @@
@@ -89,7 +89,7 @@ index 0000000..bcce7ff
 +    }
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvRepository.kt
-index 5f9232e..bf68d36 100644
+index 5f9232efc..bf68d361f 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/livetv/LiveTvRepository.kt
 @@ -7,7 +7,9 @@ import com.nuvio.app.features.addons.buildAddonResourceUrl
@@ -162,7 +162,7 @@ index 5f9232e..bf68d36 100644
  
      private fun loadSet(key: String): Set<String>? =
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchRepository.kt
-index 57bea73..5feacfa 100644
+index 57bea73c7..5feacfa3e 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchRepository.kt
 @@ -450,7 +450,7 @@ object SearchRepository {
@@ -184,10 +184,10 @@ index 57bea73..5feacfa 100644
                      val genreExtra = catalog.genreExtra()
                      DiscoverCatalogOption(
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/YouTubeStreamResolver.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/YouTubeStreamResolver.kt
-index 9f7e1dc..8d120ad 100644
+index eaef7fde5..76ae03f2f 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/YouTubeStreamResolver.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/YouTubeStreamResolver.kt
-@@ -36,5 +36,15 @@ class YouTubeStreamResolver(
+@@ -35,5 +35,15 @@ class YouTubeStreamResolver(
          }
  
          fun watchUrl(videoId: String): String = "https://www.youtube.com/watch?v=$videoId"
@@ -205,7 +205,7 @@ index 9f7e1dc..8d120ad 100644
  }
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/DesktopYouTubeDiag.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/DesktopYouTubeDiag.kt
 new file mode 100644
-index 0000000..e6fb99e
+index 000000000..e6fb99ea0
 --- /dev/null
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/DesktopYouTubeDiag.kt
 @@ -0,0 +1,97 @@
@@ -307,18 +307,18 @@ index 0000000..e6fb99e
 +        }
 +}
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
-index e59d72c..ae69dac 100644
+index 5845ae5d3..1db3e4ffa 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/PlayerEngine.desktop.kt
-@@ -234,6 +234,7 @@ private fun NativePlayerSurface(
+@@ -242,6 +242,7 @@ private fun NativePlayerSurface(
              return@LaunchedEffect
          }
          delay(16L)
 +        DesktopYouTubeDiag.begin(sourceUrl)
          controller.attach(
              sourceUrl = sourceUrl,
-             sourceHeaders = playbackHeaders,
-@@ -242,7 +243,10 @@ private fun NativePlayerSurface(
+             sourceAudioUrl = sourceAudioUrl,
+@@ -253,7 +254,10 @@ private fun NativePlayerSurface(
              decoderPriority = decoderPriority,
              nvidiaRtxSuperResolutionEnabled = nvidiaRtxSuperResolutionEnabled,
              nvidiaRtxHdrEnabled = nvidiaRtxHdrEnabled,
@@ -329,22 +329,17 @@ index e59d72c..ae69dac 100644
 +            },
          )
          initialPositionRequestKey?.let { key ->
-             latestOnInitialPositionHandled.value(key, initialPositionMs > 0L)
-@@ -297,7 +301,11 @@ private fun NativePlayerSurface(
- 
-     LaunchedEffect(controller) {
-         while (true) {
--            if (!controller.isReleasing) onSnapshot(controller.snapshot())
-+            if (!controller.isReleasing) {
-+                val snapshot = controller.snapshot()
+             latestOnInitialPositionHandled.value(key, initialPositionMs > 0L || initialProgressFraction != null)
+@@ -334,6 +338,7 @@ private fun NativePlayerSurface(
+                 val (snapshot, paused) = withContext(Dispatchers.IO) {
+                     controller.snapshot() to controller.isPausedForMediaControls()
+                 }
 +                DesktopYouTubeDiag.onSnapshot(snapshot)
-+                onSnapshot(snapshot)
-+            }
-             delay(250L)
-         }
-     }
+                 onSnapshot(snapshot)
+                 mprisPlayer?.setPlaying(!paused)
+             }
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/generated/GeneratedSubtitlesDesktop.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/generated/GeneratedSubtitlesDesktop.kt
-index 90de7dd..66e470f 100644
+index 90de7dd93..66e470f58 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/generated/GeneratedSubtitlesDesktop.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/generated/GeneratedSubtitlesDesktop.kt
 @@ -126,6 +126,14 @@ internal object GeneratedSubtitlesDesktop {

@@ -1,10 +1,10 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailMetaInfo.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailMetaInfo.kt
-index 002fa11c5..222f0e55d 100644
+index daea22501..cc117ae60 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailMetaInfo.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/components/DetailMetaInfo.kt
-@@ -81,6 +81,16 @@ fun DetailMetaInfo(
-     showOverallRatings: Boolean = true,
+@@ -83,6 +83,16 @@ fun DetailMetaInfo(
      isMdbListActive: Boolean = false,
+     ratingOrder: List<String> = emptyList(),
  ) {
 +    if (com.nuvio.app.features.settings.ForkPrefs.nuvioRead.current()) { // Nuvio fork: Nuvio Read card
 +        ForkNuvioReadCard(
@@ -19,7 +19,7 @@ index 002fa11c5..222f0e55d 100644
      Column(
          modifier = modifier
              .fillMaxWidth()
-@@ -457,3 +467,117 @@ internal fun forkRatingValueColor(source: String): Color? = when (source.lowerca
+@@ -470,3 +480,117 @@ internal fun forkRatingValueColor(source: String): Color? = when (source.lowerca
      "simkl" -> Color.White
      else -> null
  }

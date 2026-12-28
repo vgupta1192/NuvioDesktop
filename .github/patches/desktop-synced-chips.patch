@@ -1,22 +1,26 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/autosync/AutoSyncSyncedLabel.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/autosync/AutoSyncSyncedLabel.kt
-index 53277d5ce..36e14f26b 100644
+index 23aeb0a81..d55149021 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/autosync/AutoSyncSyncedLabel.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/autosync/AutoSyncSyncedLabel.kt
-@@ -78,8 +78,13 @@ internal object AutoSyncSyncedSubtitle {
-     fun start(subtitleUrl: String): Status =
-         Status(subtitleUrl, AutoSyncState.IN_PROGRESS).also { _status.value = it }
+@@ -123,12 +123,17 @@ internal object AutoSyncSyncedSubtitle {
+         return Status(subtitleUrl, AutoSyncState.IN_PROGRESS, via).also { _status.value = it }
+     }
  
 +    private val _revision = MutableStateFlow(0L)
 +    /** Changes on every [mark], also when the same subtitle's timing was corrected again. */
 +    val revision: StateFlow<Long> = _revision.asStateFlow()
 +
-     fun mark(subtitleUrl: String, state: AutoSyncState = AutoSyncState.SYNCED) {
-         _status.value = Status(subtitleUrl, state)
+     fun mark(
+         subtitleUrl: String,
+         state: AutoSyncState = AutoSyncState.SYNCED,
+         via: AutoSyncVia = AutoSyncVia.EMBEDDED,
+     ) {
+         _status.value = Status(subtitleUrl, state, via)
 +        _revision.value++ // Synced subtitles hook
-     }
- 
-     fun fail(run: Status?) {
-@@ -95,20 +100,54 @@ internal object AutoSyncSyncedSubtitle {
+         if (via == AutoSyncVia.EMBEDDED && (state == AutoSyncState.SYNCED || state == AutoSyncState.NOT_NEEDED)) {
+             _embeddedSyncedUrls.value = _embeddedSyncedUrls.value + subtitleUrl
+         }
+@@ -148,20 +153,54 @@ internal object AutoSyncSyncedSubtitle {
      }
  }
  
@@ -76,7 +80,7 @@ index 53277d5ce..36e14f26b 100644
              .padding(horizontal = 8.dp, vertical = 3.dp),
          horizontalArrangement = Arrangement.spacedBy(4.dp),
          verticalAlignment = Alignment.CenterVertically,
-@@ -116,12 +155,12 @@ internal fun AutoSyncedChip(subtitleUrl: String, selected: Boolean) {
+@@ -169,12 +208,12 @@ internal fun AutoSyncedChip(subtitleUrl: String, selected: Boolean) {
          Icon(
              imageVector = Icons.Rounded.Sync,
              contentDescription = null,

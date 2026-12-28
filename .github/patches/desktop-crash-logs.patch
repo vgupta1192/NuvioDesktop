@@ -13,10 +13,10 @@ index 000000000..283318f43
 +    actual fun clear() = Unit
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
-index cf8a9d46b..3b99c2a0d 100644
+index 7898c468f..ff214f34e 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/AdvancedSettingsPage.kt
-@@ -84,6 +84,62 @@ internal fun LazyListScope.advancedSettingsContent(
+@@ -116,6 +116,62 @@ internal fun LazyListScope.advancedSettingsContent(
              }
          }
      }
@@ -95,17 +95,17 @@ index 000000000..ca1029f23
 +    fun clear()
 +}
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
-index 1e1d621e6..9e4439f57 100644
+index 03051d3b8..756987f49 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
-@@ -66,6 +66,7 @@ fun main(args: Array<String>) {
+@@ -91,6 +91,7 @@ fun main(args: Array<String>) {
      com.nuvio.app.features.player.autosync.AutoSyncPreferencesPlatform.install() // AutoSync hook: mobile-style rows persist on desktop
      com.nuvio.app.features.player.DesktopPlayerEnhance.install() // Nuvio fork: picture & sound prefs
      com.nuvio.app.features.settings.installForkPrefs() // Nuvio fork: shared fork prefs
 +    com.nuvio.app.features.settings.DesktopCrashLogs.install() // Nuvio fork: crash log capture
      com.nuvio.app.features.settings.KeyboardPointerHider.install() // Nuvio fork: hide pointer while keyboard browsing
+     DesktopJnaBootstrap.configure()
      configureDesktopQuickJsLibrary()
-     installSeekrDesktopPreferences()
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/settings/CrashLogPlatform.desktop.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/settings/CrashLogPlatform.desktop.kt
 new file mode 100644
 index 000000000..4aacc0f05

@@ -78,17 +78,17 @@ index 000000000..f2273252a
 +    }
 +}
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
-index 1690e8264..b3aa34968 100644
+index a6bed27cf..0bf6868a7 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt
-@@ -65,6 +65,7 @@ fun main(args: Array<String>) {
+@@ -90,6 +90,7 @@ fun main(args: Array<String>) {
      SentryInitializer.start()
      com.nuvio.app.features.player.autosync.AutoSyncPreferencesPlatform.install() // AutoSync hook: mobile-style rows persist on desktop
      com.nuvio.app.features.player.DesktopPlayerEnhance.install() // Nuvio fork: picture & sound prefs
 +    com.nuvio.app.features.settings.installForkPrefs() // Nuvio fork: shared fork prefs
+     DesktopJnaBootstrap.configure()
      configureDesktopQuickJsLibrary()
      installSeekrDesktopPreferences()
-     configureDesktopChrome()
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/settings/ForkPrefsPlatform.desktop.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/settings/ForkPrefsPlatform.desktop.kt
 new file mode 100644
 index 000000000..3d2192dce

@@ -1,16 +1,8 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerEngine.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerEngine.kt
-index e2ad78b14..da39f2d95 100644
+index 914f76b0b..fd03a5728 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerEngine.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerEngine.kt
-@@ -344,7 +344,6 @@ data class PlayerControlsState(
-     val chaptersLabel: String = "Chapters",
-     val chaptersPanelTitle: String = "Chapters",
-     val chapterRemainingTemplate: String = "{time} left",
--    val autoSyncedLabel: String = "Auto synced",
-     val subtitleSyncState: String = "",
-     val subtitleSyncStateLabel: String = "",
-     val streamInfoLabel: String = "Stream info",
-@@ -429,7 +428,6 @@ data class PlayerControlSubtitleOptionItem(
+@@ -438,7 +438,6 @@ data class PlayerControlSubtitleOptionItem(
      val metadata: String = "",
      val formatBadge: String = "",
      val isSelected: Boolean = false,
@@ -19,30 +11,10 @@ index e2ad78b14..da39f2d95 100644
      val autoSynced: Boolean = false,
  )
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
-index 387bbe975..ee665fe12 100644
+index 05ca42fa9..4531cc54d 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
-@@ -315,7 +314,6 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
-         chaptersLabel = stringResource(Res.string.compose_player_chapters),
-         chaptersPanelTitle = stringResource(Res.string.compose_player_panel_chapters, chapters.size),
-         chapterRemainingTemplate = stringResource(Res.string.compose_player_chapter_remaining, "{time}"),
--        autoSyncedLabel = stringResource(Res.string.autosync_label_synced),
-         subtitleSyncState = playerControlSubtitleSelection.syncState,
-         subtitleSyncStateLabel = playerControlSubtitleSelection.syncStateLabel,
-         streamInfoLabel = stringResource(Res.string.cd_stream_info),
-@@ -1235,11 +1233,9 @@ internal fun PlayerScreenRuntime.handlePlayerControlsEvent(type: String, value:
-             playerControlsLog.d {
-                 "selectAddonSubtitle index=${value.toInt()} addonId=${addon.id} language=${addon.language} ${playerControlLogContext()}"
-             }
--            isUserExplicitSubtitleSelection = true
-             selectedAddonSubtitleId = addon.selectionKey
-             selectedSubtitleIndex = -1
-             useCustomSubtitles = true
--            preferredSubtitleSelectionApplied = true
-             persistAddonSubtitlePreference(addon)
-             val autoSync = playerController as? AutoSyncPlayerController
-             if (autoSync != null) autoSync.setSubtitleUriWithSelectedAutoSync(addon.url) else attachSelectedAddonSubtitleWithAutoSync(addon.url)
-@@ -1886,7 +1882,6 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
+@@ -1974,7 +1974,6 @@ private fun PlayerScreenRuntime.buildPlayerControlSubtitleSelection(): PlayerCon
                          }.orEmpty(),
                          formatBadge = option.subtitle.formatBadge?.label.orEmpty(),
                          isSelected = option.id == selectedOptionId,
@@ -51,10 +23,10 @@ index 387bbe975..ee665fe12 100644
                      )
                  }
 diff --git a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
-index 0bf9e490b..7505264d5 100644
+index 4c749b9f4..6f8575505 100644
 --- a/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
 +++ b/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/player/desktop/NativePlayerController.kt
-@@ -1919,8 +1919,6 @@ private fun PlayerControlsState.toControlsJson(isFullscreen: Boolean, onImageRea
+@@ -2086,8 +2086,6 @@ private fun PlayerControlsState.toControlsJson(isFullscreen: Boolean, onImageRea
          append(',')
          appendJsonField("chapterRemainingTemplate", chapterRemainingTemplate)
          append(',')
@@ -63,7 +35,7 @@ index 0bf9e490b..7505264d5 100644
          appendJsonField("subtitleSyncState", subtitleSyncState)
          append(',')
          appendJsonField("subtitleSyncStateLabel", subtitleSyncStateLabel)
-@@ -2149,8 +2147,6 @@ private fun StringBuilder.appendSubtitleOptionItemJson(item: PlayerControlSubtit
+@@ -2318,8 +2316,6 @@ private fun StringBuilder.appendSubtitleOptionItemJson(item: PlayerControlSubtit
      append(',')
      appendJsonField("isSelected", item.isSelected)
      append(',')
@@ -72,25 +44,11 @@ index 0bf9e490b..7505264d5 100644
      appendJsonField("autoSynced", item.autoSynced)
      append('}')
  }
-diff --git a/composeApp/src/desktopMain/resources/player-ui/controls.html b/composeApp/src/desktopMain/resources/player-ui/controls.html
-index 71fa3b5de..0af406a8c 100644
---- a/composeApp/src/desktopMain/resources/player-ui/controls.html
-+++ b/composeApp/src/desktopMain/resources/player-ui/controls.html
-@@ -93,9 +93,6 @@
-     <symbol id="icon-info" viewBox="0 0 24 24">
-       <path d="M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Z"/>
-     </symbol>
--    <symbol id="icon-sync" viewBox="0 0 24 24">
--      <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8Zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3Z"/>
--    </symbol>
-     <symbol id="icon-open" viewBox="0 0 24 24">
-       <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z"/>
-     </symbol>
 diff --git a/composeApp/src/desktopMain/resources/player-ui/controls.js b/composeApp/src/desktopMain/resources/player-ui/controls.js
-index d6d2e1615..8179a5d80 100644
+index 296651dd5..651513986 100644
 --- a/composeApp/src/desktopMain/resources/player-ui/controls.js
 +++ b/composeApp/src/desktopMain/resources/player-ui/controls.js
-@@ -1559,22 +1559,10 @@ const appendSubtitleOptionRow = option => {
+@@ -1569,22 +1569,10 @@ const appendSubtitleOptionRow = option => {
    });
    const copy = document.createElement("span");
    copy.className = "subtitle-option-copy";

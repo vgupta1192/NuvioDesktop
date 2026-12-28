@@ -1,8 +1,8 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerPlaybackOverlays.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerPlaybackOverlays.kt
-index 36f5ef695..2ce123eaa 100644
+index 2fc0d5e29..33bd9a1e9 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerPlaybackOverlays.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerPlaybackOverlays.kt
-@@ -15,6 +15,7 @@ import com.nuvio.app.features.p2p.P2pLoadingStatus
+@@ -19,6 +19,7 @@ import com.nuvio.app.features.p2p.P2pLoadingStatus
  import com.nuvio.app.features.player.skip.NextEpisodeCard
  import com.nuvio.app.features.player.skip.NextEpisodeInfo
  import com.nuvio.app.features.player.skip.SkipIntroButton
@@ -10,7 +10,7 @@ index 36f5ef695..2ce123eaa 100644
  import com.nuvio.app.features.player.skip.SkipInterval
  
  @Composable
-@@ -48,6 +49,14 @@ internal fun BoxScope.PlayerPlaybackOverlays(
+@@ -52,6 +53,14 @@ internal fun BoxScope.PlayerPlaybackOverlays(
      controlsVisible: Boolean,
      onSkipInterval: (SkipInterval) -> Unit,
      onDismissSkipInterval: () -> Unit,
@@ -25,7 +25,7 @@ index 36f5ef695..2ce123eaa 100644
      sliderEdgePadding: Dp,
      overlayBottomPadding: Dp,
      isSeries: Boolean,
-@@ -113,6 +122,30 @@ internal fun BoxScope.PlayerPlaybackOverlays(
+@@ -121,6 +130,30 @@ internal fun BoxScope.PlayerPlaybackOverlays(
          horizontalPadding = metrics.horizontalPadding,
      )
  
@@ -54,8 +54,8 @@ index 36f5ef695..2ce123eaa 100644
 +    }
 +
      if (!playerControlsLocked) {
-         SkipIntroButton(
-             interval = if (!initialLoadCompleted || pausedOverlayVisible) null else activeSkipInterval,
+         val skipButtonBottomPadding by animateDpAsState(
+             targetValue = if (controlsVisible) {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeGestureActions.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeGestureActions.kt
 index dcccae005..9f2f012b1 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeGestureActions.kt
@@ -87,10 +87,10 @@ index dcccae005..9f2f012b1 100644
  
  internal fun PlayerScreenRuntime.setPlaybackPlaying(playing: Boolean) {
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt
-index 2f02e5060..740291fdf 100644
+index ec1536271..27eeffaa6 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeState.kt
-@@ -267,6 +267,9 @@ internal class PlayerScreenRuntime(
+@@ -298,6 +298,9 @@ internal class PlayerScreenRuntime(
      var lastManualSkipSeekPositions by mutableStateOf<Pair<Long, Long>?>(null)
      var activeSkipInterval by mutableStateOf<SkipInterval?>(null)
      var skipIntervalDismissed by mutableStateOf(false)
@@ -101,10 +101,10 @@ index 2f02e5060..740291fdf 100644
      var parentalWarnings by mutableStateOf<List<ParentalWarning>>(emptyList())
      var showParentalGuide by mutableStateOf(false)
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
-index 1ddcc3496..af79b283d 100644
+index 4531cc54d..b1b986dc4 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt
-@@ -1925,6 +1925,16 @@ private fun BoxScope.RenderPlaybackOverlays(
+@@ -2147,6 +2147,16 @@ private fun BoxScope.RenderPlaybackOverlays(
              controlsVisible = controlsVisible,
              onSkipInterval = { interval -> skipInterval(interval) },
              onDismissSkipInterval = { skipIntervalDismissed = true },

@@ -1,20 +1,20 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeCatalogDefinitions.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeCatalogDefinitions.kt
-index d459c3586..23b4e2d0a 100644
+index e4969cbcd..40176b8df 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeCatalogDefinitions.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/HomeCatalogDefinitions.kt
-@@ -49,6 +49,7 @@ fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDef
+@@ -52,6 +52,7 @@ fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDef
      }.flatMap { (addon, manifest) ->
          manifest.catalogs
-             .filter { catalog -> catalog.extra.none { it.isRequired } }
+             .filter { catalog -> catalog.shouldShowOnHome() }
 +            .filterNot { catalog -> com.nuvio.app.features.livetv.isLiveTvContentType(catalog.type) } // Live TV only
              .map { catalog ->
                  HomeCatalogDefinition(
                      key = "${manifest.id}:${catalog.type}:${catalog.id}",
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryModels.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryModels.kt
-index f38d5cd70..755bd891c 100644
+index 703fecd8c..94689d094 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryModels.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryModels.kt
-@@ -115,3 +115,21 @@ fun LibraryItem.toMetaPreview(): MetaPreview =
+@@ -128,3 +128,21 @@ fun LibraryItem.toMetaPreview(): MetaPreview =
          rawPosterUrl = rawPosterUrl,
          landscapePoster = landscapePoster,
      )
@@ -37,10 +37,10 @@ index f38d5cd70..755bd891c 100644
 +    )
 +}
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
-index 54e8b766e..38e454446 100644
+index 4ab6967a7..d5a9342ff 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryScreen.kt
-@@ -123,7 +123,10 @@ fun LibraryScreen(
+@@ -126,7 +126,10 @@ fun LibraryScreen(
      val uiState by remember {
          LibraryRepository.ensureLoaded()
          LibraryRepository.uiState
@@ -177,12 +177,12 @@ index 182e63089..ded9279d3 100644
                      val genreExtra = catalog.genreExtra()
                      DiscoverCatalogOption(
 diff --git a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
-index 6b8af13a2..95e389a99 100644
+index 20561b327..7103b853c 100644
 --- a/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
 +++ b/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/WatchProgressRepository.kt
-@@ -1315,6 +1315,13 @@ object WatchProgressRepository {
-         persist: Boolean,
+@@ -1362,6 +1362,13 @@ object WatchProgressRepository {
          syncRemote: Boolean,
+         contentEndPercent: Double? = null,
      ) {
 +        // Live TV fork feature: live channels have no resumable progress; keep them out of Continue Watching
 +        if (
